@@ -1,73 +1,77 @@
 server:
-    port: 8080
-    servlet:
-        context-path: /api/v1
+  port: 8080
+  servlet:
+    context-path: /api/v1
 
 app:
-    cors:
-        allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173}
+  cors:
+    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173}
 
 spring:
-    datasource:
-        #    url: jdbc:postgresql://postgres:5432/SM
-        url: jdbc:postgresql://localhost:4321/SM
-        username: ${DB_USERNAME:SMUSER}
-        password: ${DB_PASSWORD:SMPW}
-        driver-class-name: org.postgresql.Driver
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:4321/SM}
+    username: ${DB_USERNAME:SMUSER}
+    password: ${DB_PASSWORD:SMPW}
+    driver-class-name: org.postgresql.Driver
 
-    jpa:
-        hibernate:
-            ddl-auto: update
-        #      ddl-auto: create-drop
-        show-sql: true
-        properties:
-            hibernate:
-                dialect: org.hibernate.dialect.PostgreSQLDialect
-    #        format_sql: true
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
-    liquibase:
-        enabled: false
-        change-log: classpath:db/changelog/db.changeLog-master.yaml
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 60000
 
-    servlet:
-        multipart:
-            enabled: true
-            max-file-size: 10MB
-            max-request-size: 10MB
-            file-size-threshold: 2KB
+  liquibase:
+    enabled: false
+    change-log: classpath:db/changelog/db.changeLog-master.yaml
 
-    mail:
-        host: smtp.gmail.com
-        port: 587
-        username: namtola4444@gmail.com
-        password: zckf kihg bmpi azai
-        properties:
-            mail:
-                smtp:
-                    auth: true
-                    starttls:
-                        enable: true
-                        required: true
-                debug: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
 
-    h2:
-        console:
-            enabled: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: namtola4444@gmail.com
+    password: zckf kihg bmpi azai
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        debug: false
+  
+  h2:
+    console:
+      enabled: true
 
 jwt:
-    secret: ${JWT_SECRET:your-super-secret-key-must-be-at-least-256-bits-long-for-hs256}
-    expiration-ms: 86400000 # 24 hours
-    expiration-refresh: 604800000 # 7 day
+  secret: ${JWT_SECRET:your-super-secret-key-must-be-at-least-256-bits-long-for-hs256}
+  expiration-ms: 86400000 # 24 hours
+  expiration-refresh: 604800000 # 7 day
 
 springdoc:
-    swagger-ui:
-        path: /swagger-ui.html
-        enabled: true
-    api-docs:
-        path: /v3/api-docs
-        enabled: true
-    packages-to-scan: com.rupp.tola.dev.scoring_management_system
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  packages-to-scan: com.rupp.tola.dev.scoring_management_system
 
 uploads:
-    department: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
-    subject: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
+  department: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/department
+  subject: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/subject
+
