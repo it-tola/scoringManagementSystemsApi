@@ -33,50 +33,49 @@ public class ExcelServiceImpl implements ExcelService {
     private final StudentRepository studentRepository;
     private final ClassRepository classRepository;
 
-
-
     @Override
-    public List<Student> importStudents(MultipartFile file , UploadBatches uploadBatch) throws IOException {
+    public List<Student> importStudents(MultipartFile file, UploadBatches uploadBatch) throws IOException {
         List<Student> students = new ArrayList<>();
-            Workbook workbook = new XSSFWorkbook(file.getInputStream());
-            Sheet sheet = workbook.getSheetAt(0);
-            int failRow = 0;
-            try {
-                for(Row row : sheet) {
-                    if(row.getRowNum() == 0) {
+        Workbook workbook = new XSSFWorkbook(file.getInputStream());
+        Sheet sheet = workbook.getSheetAt(0);
+        int failRow = 0;
+        try {
+            for (Row row : sheet) {
+                if (row.getRowNum() == 0) {
+                    continue;
+                }
+                uploadBatch.setSuccessRow(row.getRowNum());
+                Student student = new Student();
+                StudentAddress address = new StudentAddress();
+
+                for (int i = 1; i <= 14; i++) {
+                    Cell cell = row.getCell(i);
+                    String cellValue = Util.getCellValueAsString(cell);
+                    if (cellValue.isBlank())
                         continue;
-                    }
-                    uploadBatch.setSuccessRow(row.getRowNum());
-                    Student student = new Student();
-                    StudentAddress address = new StudentAddress();
-
-                    for (int i = 1; i <= 14; i++) {
-                        Cell cell = row.getCell(i);
-                        String cellValue = Util.getCellValueAsString(cell);
-                        if(cellValue.isBlank()) continue;
-                        excelStudentMapping(i , student , address , cellValue);
-                    }
-
-                    student.setAddress(address);
-                    students.add(student);
+                    excelStudentMapping(i, student, address, cellValue);
                 }
 
-                uploadBatch.setFileName(file.getOriginalFilename());
-                uploadBatch.setTotalRow(sheet.getLastRowNum());
-                uploadBatch.setStatus(UploadBatchesStatus.APPROVED);
-                uploadBatch.setCompletedAt(LocalDateTime.now());
-            } catch (ExcelException ex) {
-                failRow++;
-                uploadBatch.setFailRow(failRow);
-                uploadBatch.setStatus(UploadBatchesStatus.REJECTED);
-                log.error("Error while reading Excel file.", ex);
-                throw new ExcelException("Error while reading Excel file.");
+                student.setAddress(address);
+                students.add(student);
             }
-            log.info("Export students successfully: {}" , students.size());
-            workbook.close();
-            return students;
-    }
 
+            uploadBatch.setFileName(file.getOriginalFilename());
+            uploadBatch.setTotalRow(sheet.getLastRowNum());
+            uploadBatch.setStatus(UploadBatchesStatus.APPROVED);
+            uploadBatch.setCompletedAt(LocalDateTime.now());
+        } catch (ExcelException ex) {
+            failRow++;
+            uploadBatch.setFailRow(failRow);
+            uploadBatch.setStatus(UploadBatchesStatus.REJECTED);
+            log.error("Error while reading Excel file.", ex);
+            workbook.close();
+            throw new ExcelException("Error while reading Excel file.");
+        }
+        log.info("Export students successfully: {}", students.size());
+        workbook.close();
+        return students;
+    }
 
     @Override
     public ByteArrayInputStream exportStudent(UUID classId) {
@@ -108,6 +107,7 @@ public class ExcelServiceImpl implements ExcelService {
 
     /**
      * mapping data for create cell or column for each row
+     * 
      * @param row
      * @param student
      */
@@ -183,7 +183,7 @@ public class ExcelServiceImpl implements ExcelService {
         return sheet;
     }
 
-    private void excelStudentMapping(int index , Student student, StudentAddress address, String cellValue) {
+    private void excelStudentMapping(int index, Student student, StudentAddress address, String cellValue) {
         switch (index) {
             case 1:
                 student.setKhFirstName(cellValue);

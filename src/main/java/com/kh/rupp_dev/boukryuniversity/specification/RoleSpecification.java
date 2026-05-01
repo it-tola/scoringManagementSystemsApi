@@ -2,9 +2,7 @@ package com.kh.rupp_dev.boukryuniversity.specification;
 
 import com.kh.rupp_dev.boukryuniversity.entity.Role;
 
-import org.jspecify.annotations.NullMarked;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.lang.NonNull;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -21,9 +19,8 @@ public class RoleSpecification implements Specification<Role> {
 	private RoleFiltter filtter;
 
 	@Override
-	@NullMarked
-	public Predicate toPredicate(@NonNull Root<Role> root, @NonNull CriteriaQuery<?> query,
-                                 @NonNull CriteriaBuilder criteriaBuilder) {
+	public Predicate toPredicate(Root<Role> root, CriteriaQuery<?> query,
+                                CriteriaBuilder criteriaBuilder) {
 		return null;
 	}
 

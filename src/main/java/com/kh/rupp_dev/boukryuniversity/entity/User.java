@@ -73,6 +73,12 @@ public class User implements UserDetails {
 	@OneToMany(mappedBy = "instructor" ,  cascade = CascadeType.ALL)
 	private List<Course> courses;
 
+	@Column(name = "totp_secret")
+	private String totpSecret;
+
+	@Column(name = "totp_enabled", nullable = false)
+	private boolean totpEnabled = false;
+
 	@Override
 	@NullMarked
 	public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -90,21 +96,28 @@ public class User implements UserDetails {
 
 	@Override
 	public boolean isAccountNonExpired() {
-		return UserDetails.super.isAccountNonExpired();
+		return true;
 	}
 
+	/**
+	 * Returns false (account is "locked") when status = false.
+	 * Set status=false after N consecutive failed login attempts.
+	 */
 	@Override
 	public boolean isAccountNonLocked() {
-		return UserDetails.super.isAccountNonLocked();
+		return this.status;
 	}
 
 	@Override
 	public boolean isCredentialsNonExpired() {
-		return UserDetails.super.isCredentialsNonExpired();
+		return true;
 	}
 
+	/**
+	 * Only fully-verified users can authenticate.
+	 */
 	@Override
 	public boolean isEnabled() {
-		return UserDetails.super.isEnabled();
+		return this.verified;
 	}
 }

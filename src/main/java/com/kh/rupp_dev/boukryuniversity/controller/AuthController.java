@@ -36,7 +36,7 @@ public class AuthController {
 	@PostMapping("/signup")
 	public ResponseEntity<SingleResponse<UserResponse>> register(@Valid @RequestBody UserRequest request) {
 		UserResponse response = authService.register(request);
-		ResponseCookie cookie = ResponseCookie.from("token" , response.getRefreshToken())
+		ResponseCookie cookie = ResponseCookie.from("token", response.getRefreshToken())
 				.path("/")
 				.httpOnly(true)
 				.secure(false)
@@ -54,7 +54,7 @@ public class AuthController {
 	public ResponseEntity<SingleResponse<UserResponse>> login(@Valid @RequestBody AuthRequest request) {
 		try {
 			UserResponse response = authService.login(request);
-			ResponseCookie cookie = ResponseCookie.from("token" , response.getRefreshToken())
+			ResponseCookie cookie = ResponseCookie.from("token", response.getRefreshToken())
 					.path("/")
 					.httpOnly(true)
 					.secure(false)
@@ -62,9 +62,9 @@ public class AuthController {
 					.sameSite("Strict")
 					.build();
 			return ResponseEntity.status(HttpStatus.OK)
-					.header(HttpHeaders.SET_COOKIE , cookie.toString())
+					.header(HttpHeaders.SET_COOKIE, cookie.toString())
 					.body(SingleResponse.success("Login successful!", response));
-		}catch (AuthenticationException ex) {
+		} catch (AuthenticationException ex) {
 			throw new RuntimeException("Invalid username and password.", ex);
 		}
 	}
@@ -81,16 +81,15 @@ public class AuthController {
 	public ResponseEntity<?> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
 		return refreshTokenService.findByToken(request.getToken())
 				.map(refresh -> {
-					if(refreshTokenService.verify(refresh)) {
+					if (refreshTokenService.verify(refresh)) {
 						String token = jwtService.generateToken(refresh.getUser().getEmail());
-						return ResponseEntity.ok(SingleResponse.success("Refresh successful!", Map.of("token" , token)));
+						return ResponseEntity.ok(SingleResponse.success("Refresh successful!", Map.of("token", token)));
 					}
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(ErrorResponse.error("Invalid refresh token."));
 				})
 				.orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-						ErrorResponse.error("User un authentication.")
-				));
+						ErrorResponse.error("User un authentication.")));
 	}
 
 }
