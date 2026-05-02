@@ -14,6 +14,7 @@ import com.kh.rupp_dev.boukryuniversity.exception.ResourceNotFoundException;
 import com.kh.rupp_dev.boukryuniversity.jwt.JwtService;
 import com.kh.rupp_dev.boukryuniversity.repository.RoleRepository;
 import com.kh.rupp_dev.boukryuniversity.service.RefreshTokenService;
+import com.kh.rupp_dev.boukryuniversity.service.TotpService;
 import com.kh.rupp_dev.boukryuniversity.utils.Util;
 import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -51,6 +53,7 @@ public class AuthServiceImpl implements AuthService {
 	private final AuthenticationManager authenticationManager;
 	private final RoleRepository roleRepository;
 	private final RefreshTokenService refreshTokenService;
+	private final TotpService totpService;
 
 	@Override
 	@Transactional
@@ -64,14 +67,31 @@ public class AuthServiceImpl implements AuthService {
 	public UserResponse login(AuthRequest request) {
 		User user = userRepository.findByEmail(request.getEmail())
 				.orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + request.getEmail()));
+
 		if(!user.isStatus()) {
 			log.info("User has been freeze with status: {}" , user.isStatus());
 			throw new RuntimeException("User has been freeze with status: " + user.isStatus());
 		}
-		Authentication authToken = authenticationManager.authenticate(
-				new UsernamePasswordAuthenticationToken(
-						request.getEmail(),
-						request.getPassword()));
+
+		Authentication authToken;
+		try {
+			authToken = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(
+							request.getEmail(),
+							request.getPassword()));
+		} catch (JwtException | AuthenticationException ex) {
+			user.setAttempt(user.getAttempt() + 1);
+			if (user.getAttempt() >= 5) {
+				user.setStatus(false);
+				user.setLockTime(java.time.LocalDate.now());
+			}
+			userRepository.save(user);
+			throw ex;
+		}
+
+		user.setAttempt(0);
+		user.setLockTime(null);
+		
 		SecurityContextHolder.getContext().setAuthentication(authToken);
 		User saved = userRepository.save(user);
 		UserResponse response = toResponse(saved);
@@ -230,6 +250,78 @@ public class AuthServiceImpl implements AuthService {
         assert authentication != null;
         return userRepository.findByEmail(authentication.getName())
 				.orElseThrow(() -> new UsernameNotFoundException("User not found with Email: " + authentication.getName()));
+	}
+
+	@Override
+	public Map<String, Object> setupTotp() {
+		User user = getUserAuthenticated();
+		String secret = totpService.generateSecret();
+		user.setTotpSecret(secret);
+		userRepository.save(user);
+
+		String qrCodeUri = totpService.getQrCodeUri(user.getEmail(), secret);
+		String qrCodeImage = totpService.generateQrCodeImage(qrCodeUri);
+
+		return Map.of("qrCodeUri", qrCodeUri, "qrCodeImage", qrCodeImage);
+	}
+
+	@Override
+	public Map<String, Object> verifyTotp(int code) {
+		User user = getUserAuthenticated();
+		if (user.getTotpSecret() == null) {
+			throw new RuntimeException("TOTP is not setup for this user.");
+		}
+		boolean isCodeValid = totpService.verifyCode(user.getTotpSecret(), code);
+		if (!isCodeValid) {
+			throw new RuntimeException("Invalid TOTP code.");
+		}
+		user.setTotpEnabled(true);
+		userRepository.save(user);
+		return Map.of("success", true, "message", "TOTP is successfully enabled.");
+	}
+
+	@Override
+	public UserResponse loginWithTotp(AuthRequest request, int totpCode) {
+		User user = userRepository.findByEmail(request.getEmail())
+				.orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + request.getEmail()));
+
+		if(!user.isStatus()) {
+			throw new RuntimeException("User has been freeze with status: " + user.isStatus());
+		}
+
+		if (!user.isTotpEnabled() || user.getTotpSecret() == null) {
+			throw new RuntimeException("TOTP is not enabled for this user. Please use normal login.");
+		}
+
+		boolean isCodeValid = totpService.verifyCode(user.getTotpSecret(), totpCode);
+		if (!isCodeValid) {
+			throw new RuntimeException("Invalid TOTP code.");
+		}
+
+		Authentication authToken;
+		try {
+			authToken = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(
+							request.getEmail(),
+							request.getPassword()));
+		} catch (io.jsonwebtoken.JwtException | org.springframework.security.core.AuthenticationException ex) {
+			user.setAttempt(user.getAttempt() + 1);
+			if (user.getAttempt() >= 5) {
+				user.setStatus(false); // Lock the user
+				user.setLockTime(java.time.LocalDate.now());
+			}
+			userRepository.save(user);
+			throw new RuntimeException("Invalid username and password.", ex);
+		}
+
+		user.setAttempt(0);
+		user.setLockTime(null);
+		
+		SecurityContextHolder.getContext().setAuthentication(authToken);
+		User saved = userRepository.save(user);
+		UserResponse response = toResponse(saved);
+		response.setVerificationToken(jwtService.generateToken(user.getEmail()));
+		return response;
 	}
 
 	private UserResponse toResponse(User user) {

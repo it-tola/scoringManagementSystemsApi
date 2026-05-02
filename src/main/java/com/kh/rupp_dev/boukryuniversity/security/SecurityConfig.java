@@ -54,7 +54,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+	public SecurityFilterChain filterChain(HttpSecurity http) {
 		return http
 				.csrf(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
@@ -66,7 +66,19 @@ public class SecurityConfig {
 				.cors(cors -> cors.configurationSource(configurationSource()))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(
-						registry -> registry.requestMatchers(PUBLIC_URLS).permitAll().anyRequest().authenticated())
+						registry -> registry
+								.requestMatchers(PUBLIC_URLS).permitAll()
+								.requestMatchers("/api/v1/roles/**").hasRole("ADMIN")
+								.requestMatchers("/api/v1/permissions/**").hasRole("ADMIN")
+								.requestMatchers("/api/v1/users/**").hasRole("ADMIN")
+								.requestMatchers("/api/v1/students/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/departments/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/courses/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/classes/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/subjects/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/semesters/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/scores/**").hasAnyRole("ADMIN", "STAFF")
+								.anyRequest().authenticated())
 				.authenticationProvider(authenticationProvider())
 				.exceptionHandling(ex -> {
 					ex.authenticationEntryPoint(authenticationEntryPoint);
@@ -101,6 +113,5 @@ public class SecurityConfig {
 		urlCorsConfig.registerCorsConfiguration("/**" , config);
 		return urlCorsConfig;
 	}
-
 
 }

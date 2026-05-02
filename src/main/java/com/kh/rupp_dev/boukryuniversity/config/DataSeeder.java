@@ -1,5 +1,6 @@
 package com.kh.rupp_dev.boukryuniversity.config;
 
+import com.kh.rupp_dev.boukryuniversity.constant.PermissionName;
 import com.kh.rupp_dev.boukryuniversity.entity.Permission;
 import com.kh.rupp_dev.boukryuniversity.entity.RefreshToken;
 import com.kh.rupp_dev.boukryuniversity.entity.Role;
@@ -34,16 +35,19 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) throws Exception {
         logger.info("Seeding data...");
 
-        Permission adminRead = perm("admin:read", "Can access GET method.", "ADMIN_MANAGEMENT");
-        Permission adminWrite = perm("admin:write", "Can access POST and PUT method.", "ADMIN_MANAGEMENT");
-        Permission adminDelete = perm("admin:delete", "Can access DELETE method.", "ADMIN");
+        Permission adminRead = perm(PermissionName.ADMIN_READ.name(), "Can access GET method.", "ADMIN_MANAGEMENT");
+        Permission adminWrite = perm(PermissionName.ADMIN_WRITE.name(), "Can access POST and PUT method.", "ADMIN_MANAGEMENT");
+        Permission adminDelete = perm(PermissionName.ADMIN_DELETE.name(), "Can access DELETE method.", "ADMIN_MANAGEMENT");
+        
+        Permission staffRead = perm(PermissionName.STAFF_READ.name(), "Can access GET method.", "STAFF_MANAGEMENT");
+        Permission staffWrite = perm(PermissionName.STAFF_WRITE.name(), "Can access POST and PUT method.", "STAFF_MANAGEMENT");
 
-        Role roleAdmin = createRole("ROLE_ADMIN", "Only admin can use this role.",
-                "ACTIVE", Set.of(adminRead, adminWrite, adminDelete));
+        Role roleAdmin = createRole("ROLE_ADMIN", "Admin role with full access.",
+                "ACTIVE", Set.of(adminRead, adminWrite, adminDelete, staffRead, staffWrite));
 
-        createRole("ROLE_STAFF", "Only staff can use this role.", "ACTIVE", Set.of(adminRead, adminWrite, adminDelete));
+        createRole("ROLE_STAFF", "Staff role with limited access.", "ACTIVE", Set.of(staffRead, staffWrite));
 
-        if (!userRepository.existsByEmail("admin@gmail.com")) {
+        if (!userRepository.existsByEmail("virachamreun@gmail.com")) {
             User admin = new User();
             admin.setFullName("Chamreun Vira");
             admin.setEmail("virachamreun@gmail.com");
