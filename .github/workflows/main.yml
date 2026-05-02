@@ -21,8 +21,8 @@ jobs:
       - name: build with maven
         run: mvn clean package
 
-      - name: Run Tests
-        run: mvn test
+#      - name: Run Tests
+#        run: mvn test
 
       - name: Build Docker Image
         run: docker build -t bouky_university_system .
