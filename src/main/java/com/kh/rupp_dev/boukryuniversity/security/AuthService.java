@@ -80,24 +80,5 @@ public interface AuthService {
 	 * @return User object
 	 */
 	User getUserAuthenticated();
-	
-	/**
-	 * Setup Google Authenticator (TOTP) for the authenticated user
-	 * @return QR Code URI and Base64 encoded image
-	 */
-	Map<String, Object> setupTotp();
 
-	/**
-	 * Verify TOTP code to complete setup and enable 2FA
-	 * @param code 6 digit google authenticator code
-	 */
-	Map<String, Object> verifyTotp(int code);
-
-	/**
-	 * Login account with email, password AND TOTP code
-	 * @param request
-	 * @param totpCode
-	 * @return UserResponse
-	 */
-	UserResponse loginWithTotp(AuthRequest request, int totpCode);
 }

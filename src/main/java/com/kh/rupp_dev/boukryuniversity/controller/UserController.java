@@ -10,16 +10,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.CurrentSecurityContext;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
@@ -83,37 +78,4 @@ public class UserController {
 		return ResponseEntity.ok(SingleResponse.success("Update status successfully.", null));
 	}
 
-    @Operation(summary = "Setup TOTP (Google Authenticator) for authenticated user.")
-    @GetMapping("/totp/setup")
-    public ResponseEntity<SingleResponse<Map<String, Object>>> setupTotp() {
-        return ResponseEntity.ok(SingleResponse.success("TOTP setup generated successfully.", authService.setupTotp()));
-    }
-
-    @Operation(summary = "Verify TOTP code to complete 2FA setup.")
-    @PostMapping("/totp/verify")
-    public ResponseEntity<SingleResponse<Map<String, Object>>> verifyTotp(@Valid @RequestBody TotpRequest request) {
-        return ResponseEntity.ok(SingleResponse.success("TOTP verified successfully.", authService.verifyTotp(request.getCode())));
-    }
-
-    @Operation(summary = "Login with credentials and TOTP code.")
-    @PostMapping("/totp/login")
-    public ResponseEntity<SingleResponse<UserResponse>> loginWithTotp(
-            @Valid @RequestBody AuthRequest request,
-            @RequestParam int code) {
-        try {
-            UserResponse response = authService.loginWithTotp(request, code);
-            ResponseCookie cookie = ResponseCookie.from("token" , response.getRefreshToken())
-                    .path("/")
-                    .httpOnly(true)
-                    .secure(false)
-                    .maxAge(Duration.ofDays(7))
-                    .sameSite("Strict")
-                    .build();
-            return ResponseEntity.status(HttpStatus.OK)
-                    .header(HttpHeaders.SET_COOKIE , cookie.toString())
-                    .body(SingleResponse.success("Login successful!", response));
-        }catch (AuthenticationException ex) {
-            throw new RuntimeException("Invalid username and password.", ex);
-        }
-    }
 }
