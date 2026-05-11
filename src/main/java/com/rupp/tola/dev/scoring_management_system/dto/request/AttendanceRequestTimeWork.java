@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AttendanceRequestDto {
+public class AttendanceRequestTimeWork {
 
 	private LocalDateTime startDate;
 

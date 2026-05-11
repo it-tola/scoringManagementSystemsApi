@@ -1,5 +1,6 @@
 package com.rupp.tola.dev.scoring_management_system.dto.response;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -20,7 +21,9 @@ public class AttendanceResponse {
 
     private String userId;
 
-    private LocalDateTime workDate;
+    private String fullName;
+
+    private LocalDate workDate;
 
     private String status;
 }

@@ -21,6 +21,7 @@ public interface AttendanceStaffMapper {
     @Mapping(target = "staffId",source = "user.id")
     @Mapping(target = "requestDate",source = "requestDate")
     @Mapping(target = "approvedType",source = "approvedType")
+    @Mapping(target = "fullName",source = "user.fullName")
     AttendanceStaffResponse toResponse(AttendanceRequest attendanceRequest);
 
 }

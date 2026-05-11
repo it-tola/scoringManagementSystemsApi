@@ -176,10 +176,11 @@
 							<version>1.6.3</version>
 						</path>
 					</annotationProcessorPaths>
-					<compilerArgs>
-						<arg>-Amapstruct.defaultComponentModel=spring</arg>
-					</compilerArgs>
-				</configuration>
+					<compilerArgs>--enable-preview
+                    </compilerArgs>
+                    <source>21</source>
+                    <target>21</target>
+                </configuration>
 			</plugin>
 
 			<!-- Spring Boot Maven Plugin -->

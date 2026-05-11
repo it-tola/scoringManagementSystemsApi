@@ -26,5 +26,5 @@ public class RoleRequest {
 
     private String status;
 
-    private List<UUID> userIds;
+        private List<UUID> userIds;
 }

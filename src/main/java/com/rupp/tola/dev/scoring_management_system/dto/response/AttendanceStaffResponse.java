@@ -1,7 +1,6 @@
 package com.rupp.tola.dev.scoring_management_system.dto.response;
 
 import lombok.Data;
-import org.hibernate.validator.constraints.UUID;
 
 import java.time.LocalDateTime;
 
@@ -14,5 +13,6 @@ public class AttendanceStaffResponse {
     private String approvedType;
     private LocalDateTime createdAt;
     private String staffId;
+    private String fullName;
     private LocalDateTime requestDate;
 }

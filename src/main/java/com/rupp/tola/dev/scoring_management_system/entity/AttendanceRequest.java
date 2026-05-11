@@ -23,16 +23,19 @@ public class AttendanceRequest {
     @Column(name = "reason")
     private String reason;
 
+    @Column(name = "reject_reason")
+    private String rejectReason;
+
     @Column(name = "request_date")
     private LocalDateTime requestDate;
 
     @Column(name = "approved_date")
     private LocalDateTime approvedDate;
 
-    @Column(name = "request_type")
+    @Column(name = "request_status")
     private String requestType;
 
-    @Column(name = "approved_type")
+    @Column(name = "approved_status")
     private String approvedType;
 
     @ManyToOne
@@ -45,4 +48,7 @@ public class AttendanceRequest {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }
