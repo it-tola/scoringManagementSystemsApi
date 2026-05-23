@@ -13,10 +13,12 @@ public interface UserMapper {
 	@Mapping(target = "verificationToken" , ignore = true)
 	@Mapping(target = "verified" , ignore = true)
 	@Mapping(target = "role" , ignore = true)
+	@Mapping(target = "gender",source = "gender")
 	@Mapping(target = "status" , ignore = true)
 	User toEntity(UserRequest request);
 
 	@Mapping(target = "role", ignore = true)
 	@Mapping(target = "refreshToken" , ignore = true)
+	@Mapping(target = "gender",source = "gender")
 	UserResponse toResponse(User user);
 }

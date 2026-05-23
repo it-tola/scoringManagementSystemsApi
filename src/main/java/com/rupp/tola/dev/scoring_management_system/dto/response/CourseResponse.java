@@ -19,9 +19,11 @@ public class CourseResponse {
     private String subjectName;
 
     private UUID semesterId;
+
     private String semesterName;
 
     private UUID instructorId;
+
     private String instructorName;
 
     private String name;

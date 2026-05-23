@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface AttendanceAdminApproveMapper {
 
-    @Mapping(target = "user.id",source = "approveId")
+    @Mapping(target = "approveId.id", source = "approveId")
     @Mapping(target = "id",source = "id")
     @Mapping(target = "rejectReason",source = "rejectReason")
     @Mapping(target = "approvedType",source = "approvedType")
@@ -25,5 +25,7 @@ public interface AttendanceAdminApproveMapper {
     @Mapping(target = "approvedBy",source = "user.id")
     @Mapping(target = "createdAt",source = "createdAt")
     @Mapping(target = "updatedAt",source = "updatedAt")
+    @Mapping(target = "approvedName",source = "user.fullName")
+    @Mapping(target = "requestName",source = "user.fullName")
     AttendanceAdminApproveResponse toResponse(AttendanceRequest attendanceAdminApproveRequest);
 }

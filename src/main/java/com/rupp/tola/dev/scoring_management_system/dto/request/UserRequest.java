@@ -23,6 +23,8 @@ public class UserRequest {
     @Size(min = 5 , max = 100 , message = "Email must be between 5 and 100 characters.")
     private String email;
 
+    private String gender;
+
     @NotBlank(message = "Password is required.")
     @Size(min = 5 , message = "Password at least must be 5 characters up.")
     private String password;

@@ -16,9 +16,23 @@ public class AttendanceStudentControlResponse {
 
     private String classId;
 
-    private String subjectId;
+    private String className;
+
+    private String fullName;
 
     private String studentId;
+
+    private String subjectId;
+
+    private String subjectName;
+
+    private String khFirstName;
+
+    private String khLastName;
+
+    private String enFirstName;
+
+    private String enLastName;
 
     private String status;
 

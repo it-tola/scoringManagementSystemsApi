@@ -40,7 +40,7 @@ public class SecurityConfig {
 	private final CustomeAuthenticationEntryPoint authenticationEntryPoint;
 
 	private static final String[] PUBLIC_URLS = { "/auth/**", "/oauth2/**" , "/css/**", "/js/**", "/images/**", "/swagger-ui.html",
-			"/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**" , "/uploads/**" };
+			"/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**" , "/uploads/**","/websocket**" };
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {
@@ -82,7 +82,11 @@ public class SecurityConfig {
 	@Bean
 	public CorsConfigurationSource configurationSource() {
 		CorsConfiguration config = new CorsConfiguration();
-		config.setAllowedOrigins(List.of("http://localhost:4200" , "http://localhost:5173","http://localhost:12000","http://rupp.edu.kh"));
+		config.setAllowedOrigins(List.of("http://localhost:4200"
+				, "http://localhost:5173","http://localhost:12000"
+				,"http://rupp.edu.kh"
+				,"http://10.237.225.39:4200"
+				,"http://10.237.225.181:4200"));
 		config.setAllowedHeaders(List.of("*"));
 		config.setAllowedMethods(List.of("*"));
 		config.setAllowCredentials(true);

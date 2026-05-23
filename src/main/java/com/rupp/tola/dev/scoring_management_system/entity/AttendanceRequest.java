@@ -44,11 +44,12 @@ public class AttendanceRequest {
 
     @ManyToOne
     @JoinColumn(name = "approved_by")
-    private User approvedBy;
+    private User approveId;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
 }

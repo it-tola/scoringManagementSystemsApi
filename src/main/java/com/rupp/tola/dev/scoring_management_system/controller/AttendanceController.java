@@ -58,7 +58,7 @@ public class AttendanceController {
 		);
 	}
 
-	@PostMapping("/admin/approve/attendance/{id}")
+	@PutMapping("/admin/approve/attendance/{id}")
 	public ResponseEntity<SingleResponse<AttendanceAdminApproveResponse>> approveAttendanceStaffRequest(
 			@PathVariable UUID id, @RequestBody @Valid AttendanceAdminApproveRequest request) {
 
@@ -91,5 +91,11 @@ public class AttendanceController {
 				.map(attendanceStaffMapper::toResponse)
 				.toList();
 		return ResponseEntity.ok(SingleResponse.success("retrieve data successfully..!", attendanceStaffResponses));
+	}
+
+	@GetMapping("/getAll/attendance/request")
+	public ResponseEntity<SingleResponse<List<AttendanceAdminApproveResponse>>> getAllStaff(){
+		List<AttendanceAdminApproveResponse> attendanceStaffResponses = attendanceService.getAll();
+		return ResponseEntity.ok(SingleResponse.success("Retried Data successfully", attendanceStaffResponses));
 	}
 }

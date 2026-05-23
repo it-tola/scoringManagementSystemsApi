@@ -23,6 +23,10 @@ public class AttendanceAdminApproveResponse {
 
     private UUID user;
 
+    private String approvedName;
+
+    private String requestName;
+
     private UUID approvedBy;
 
     private LocalDateTime createdAt;

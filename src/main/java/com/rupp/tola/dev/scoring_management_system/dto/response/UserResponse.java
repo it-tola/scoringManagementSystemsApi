@@ -19,6 +19,8 @@ public class UserResponse {
 
     private String email;
 
+    private String gender;
+
     private boolean verified;
 
     private String verificationToken;
