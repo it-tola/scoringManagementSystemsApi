@@ -11,8 +11,15 @@ spring:
     h2:
         console:
             enabled: true
+    mail:
+        host: localhost
+        username: test@gmail.com
 
 jwt:
-    secret: test-secret-key
+    secret: test-secret-key-must-be-at-least-256-bits-long-for-hs256-validation
     expiration-ms: 86400000 # Changed from 'expiration' to 'expiration-ms'
     expiration-refresh: 604800000 # 7 day
+
+uploads:
+    department: target/uploads/department
+    subject: target/uploads/subject

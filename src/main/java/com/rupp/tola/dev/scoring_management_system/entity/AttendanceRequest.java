@@ -1,5 +1,6 @@
 package com.rupp.tola.dev.scoring_management_system.entity;
 
+import com.rupp.tola.dev.scoring_management_system.audit.AuditListener;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -13,6 +14,7 @@ import java.util.UUID;
 @Table(name = "tbl_attendance_request")
 @Data
 @NoArgsConstructor
+@EntityListeners(AuditListener.class)
 public class AttendanceRequest {
 
     @Id

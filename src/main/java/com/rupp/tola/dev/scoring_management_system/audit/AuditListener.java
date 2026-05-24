@@ -23,8 +23,7 @@ public class AuditListener {
             .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
             .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-    // store previous state
-    private static final Map<Object, String> CACHE = new WeakHashMap<>();
+    private static final Map<UUID, String> CACHE = new WeakHashMap<>();
 
     @Autowired
     public void setAuditLogService(AuditLogService service) {
@@ -35,7 +34,10 @@ public class AuditListener {
     @PostLoad
     public void postLoad(Object entity) {
         try {
-            CACHE.put(entity, toJson(entity));
+            UUID id = extractId(entity);
+            if (id != null) {
+                CACHE.put(id, toJson(entity));
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -45,25 +47,36 @@ public class AuditListener {
     public void postPersist(Object entity) {
         // After entity is persisted, its ID (if generated) is available.
         saveAudit(entity, "INSERT", null, toJson(entity));
+        try {
+            UUID id = extractId(entity);
+            if (id != null) {
+                CACHE.put(id, toJson(entity));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @PreUpdate
     public void preUpdate(Object entity) {
-        String oldData = CACHE.get(entity);
+        UUID id = extractId(entity);
+        String oldData = id != null ? CACHE.get(id) : null;
         saveAudit(entity, "UPDATE", oldData, toJson(entity));
     }
 
     @PreRemove
     public void preRemove(Object entity) {
-        String oldData = CACHE.get(entity);
+        UUID id = extractId(entity);
+        String oldData = id != null ? CACHE.get(id) : null;
         saveAudit(entity, "DELETE", oldData, null);
-        CACHE.remove(entity);
+        if (id != null) {
+            CACHE.remove(id);
+        }
     }
 
     private void saveAudit(Object entity, String action, String oldJson, String newJson) {
 
         try {
-            // prevent audit loop
             if (entity instanceof AuditLog) return;
             AuditLog log = new AuditLog();
             log.setTableName(entity.getClass().getSimpleName());
@@ -82,7 +95,6 @@ public class AuditListener {
         }
     }
 
-    // SAFE JSON (NO recursion)
     private String toJson(Object obj) {
         try {
             if (obj == null) return null;
@@ -94,12 +106,10 @@ public class AuditListener {
                 for (Field field : currentClass.getDeclaredFields()) {
                     field.setAccessible(true);
                     
-                    // Skip static fields to avoid unnecessary data
                     if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
                         continue;
                     }
 
-                    // Skip if overridden by a subclass
                     if (safeMap.containsKey(field.getName())) {
                         continue;
                     }
@@ -112,25 +122,14 @@ public class AuditListener {
                     }
 
                     Class<?> type = field.getType();
-                    String pkgName = type.getPackageName();
-
-                    // strict check for safe types to prevent Jackson recursion
-                    boolean isSafeType = type.isPrimitive() || type.isEnum() ||
-                            (type.isArray() && type.getComponentType().isPrimitive()) ||
-                            (pkgName != null && (
-                                    pkgName.startsWith("java.lang") ||
-                                    pkgName.startsWith("java.time") ||
-                                    pkgName.startsWith("java.math") ||
-                                    type.getName().equals("java.util.UUID") ||
-                                    type.getName().equals("java.util.Date")
-                            ));
+                    boolean isSafeType = isIsSafeType(type);
 
                     if (isSafeType) {
                         safeMap.put(field.getName(), value);
                     } else {
-                        // avoid recursion (relationships, collections, etc)
-                        safeMap.put(field.getName(), type.getSimpleName() + ":REF");
+                        safeMap.put(field.getName(), type.getSimpleName());
                     }
+
                 }
                 currentClass = currentClass.getSuperclass();
             }
@@ -143,7 +142,12 @@ public class AuditListener {
         }
     }
 
-    // extract entity ID
+    private static boolean isIsSafeType(Class<?> type) {
+        String pkgName = type.getPackageName();
+
+        return type.isPrimitive() || type.isEnum() || type.isArray() && type.getComponentType().isPrimitive() || pkgName.startsWith("java.lang") || pkgName.startsWith("java.time") || pkgName.startsWith("java.math") || type.getName().equals("java.util.UUID") || type.getName().equals("java.util.Date");
+    }
+
     private UUID extractId(Object entity) {
         try {
             Class<?> currentClass = entity.getClass();
@@ -158,7 +162,6 @@ public class AuditListener {
                             return (UUID) value;
                         }
 
-                        // support other types (Long, Integer, etc.)
                         if (value != null) {
                             return UUID.fromString(value.toString());
                         }
