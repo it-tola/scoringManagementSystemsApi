@@ -45,7 +45,6 @@ public class AuditListener {
 
     @PostPersist
     public void postPersist(Object entity) {
-        // After entity is persisted, its ID (if generated) is available.
         saveAudit(entity, "INSERT", null, toJson(entity));
         try {
             UUID id = extractId(entity);
