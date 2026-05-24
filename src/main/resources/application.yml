@@ -14,7 +14,7 @@ spring:
 #    username: ${DB_USERNAME:SMUSER}
 #    password: ${DB_PASSWORD:SMPW}
 #    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://kodama.proxy.rlwy.net:54779/score_system #jdbc:postgresql://localhost:4321/SM
+    url: jdbc:postgresql://kodama.proxy.rlwy.net:54779/university_systems #jdbc:postgresql://localhost:4321/SM
     username: postgres #${DB_USERNAME:SMUSER}
     password: OFuzEUdzncMVUIQsPXUXvzaRhLDLbSSK #${DB_PASSWORD:SMPW}
     driver-class-name: org.postgresql.Driver
