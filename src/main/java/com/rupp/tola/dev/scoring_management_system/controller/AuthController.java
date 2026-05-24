@@ -77,7 +77,7 @@ public class AuthController {
 	}
 
 	@Operation(summary = "Retrieve new access token.")
-	@GetMapping("/refresh-token")
+	@PostMapping("/refresh-token")
 	public ResponseEntity<?> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
 		return refreshTokenService.findByToken(request.getToken())
 				.map(refresh -> {
