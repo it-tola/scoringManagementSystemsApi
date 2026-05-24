@@ -1,100 +1,169 @@
-    package com.rupp.tola.dev.scoring_management_system.service.impl;
+package com.rupp.tola.dev.scoring_management_system.service.impl;
 
-    import com.rupp.tola.dev.scoring_management_system.entity.Attendance;
-    import com.rupp.tola.dev.scoring_management_system.entity.User;
-    import com.rupp.tola.dev.scoring_management_system.repository.AttendanceRepository;
-    import com.rupp.tola.dev.scoring_management_system.repository.UserRepository;
-    import com.rupp.tola.dev.scoring_management_system.service.AttendanceService;
-    import lombok.RequiredArgsConstructor;
-    import org.springframework.scheduling.annotation.Scheduled;
-    import org.springframework.stereotype.Service;
+import com.rupp.tola.dev.scoring_management_system.dto.response.AttendanceAdminApproveResponse;
+import com.rupp.tola.dev.scoring_management_system.dto.response.AttendanceStaffResponse;
+import com.rupp.tola.dev.scoring_management_system.mapper.AttendanceAdminApproveMapper;
+import com.rupp.tola.dev.scoring_management_system.notification.Notification;
+import com.rupp.tola.dev.scoring_management_system.entity.Attendance;
+import com.rupp.tola.dev.scoring_management_system.entity.AttendanceRequest;
+import com.rupp.tola.dev.scoring_management_system.entity.User;
+import com.rupp.tola.dev.scoring_management_system.exception.ResourceNotFoundException;
+import com.rupp.tola.dev.scoring_management_system.notification.NotificationService;
+import com.rupp.tola.dev.scoring_management_system.repository.AttendanceRepository;
+import com.rupp.tola.dev.scoring_management_system.repository.AttendanceStaffRequestRepository;
+import com.rupp.tola.dev.scoring_management_system.repository.UserRepository;
+import com.rupp.tola.dev.scoring_management_system.service.AttendanceService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 
-    import java.time.LocalDate;
-    import java.time.LocalDateTime;
-    import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
 
-    @Service
-    @RequiredArgsConstructor
-    public class AttendanceServiceImpl implements AttendanceService {
+import static com.rupp.tola.dev.scoring_management_system.notification.NotificationStatus.PENDING;
 
-        private final AttendanceRepository attendanceRepository;
-        private final UserRepository userRepository;
+@Service
+@RequiredArgsConstructor
+public class AttendanceServiceImpl implements AttendanceService {
 
-        @Override
-        public Attendance create(Attendance request) {
+    private final AttendanceRepository attendanceRepository;
+    private final UserRepository userRepository;
+    private final AttendanceStaffRequestRepository attendanceStaffRequestRepository;
+    private final SimpMessagingTemplate messagingTemplate;
+    private final NotificationService notificationService;
+    private final AttendanceAdminApproveMapper attendanceStaffResponse;
+    @Override
+    public Attendance create(Attendance request) {
 
-            LocalDate today = LocalDate.now();
-            LocalDateTime now = LocalDateTime.now();
+        LocalDate workDate = request.getStartDate().toLocalDate();
 
-            User user = userRepository.findById(request.getUser().getId())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
+        LocalDateTime workStartTime = LocalDateTime.of(workDate, LocalTime.of(8, 0));
 
-            Attendance attendance = attendanceRepository
-                    .findByUserIdAndWorkDate(user.getId(), today)
-                    .orElseGet(() -> {
-                        Attendance newAttendance = new Attendance();
-                        newAttendance.setUser(user);
-                        newAttendance.setWorkDate(today);
-                        newAttendance.setStatus("ABS");
-                        return newAttendance;
-                    });
+        User user = userRepository.findById(request.getUser().getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-            if (now.isBefore(request.getStartDate()) || now.isEqual(request.getStartDate())) {
-                attendance.setStatus("ACTIVE");
-            } else {
-                attendance.setStatus("LATE");
-            }
+        Attendance attendance = attendanceRepository
+                .findByUserIdAndWorkDate(user.getId(), workDate)
+                .orElseGet(() -> {
+                    Attendance newAttendance = new Attendance();
+                    newAttendance.setUser(user);
+                    newAttendance.setWorkDate(workDate);
+                    newAttendance.setStatus("ABSENT");
+                    return newAttendance;
+                });
 
-            attendance.setStartDate(request.getStartDate());
-            attendance.setEndDate(request.getEndDate());
-
-            return attendanceRepository.save(attendance);
+        if (request.getStartDate().isBefore(workStartTime)
+                || request.getStartDate().isEqual(workStartTime)) {
+            attendance.setStatus("ACTIVE");
+        } else {
+            attendance.setStatus("LATE");
         }
 
-        @Scheduled(cron = "0 30 17 * * *", zone = "Asia/Phnom_Penh")
-        public void markAbsentAtFiveThirtyPM() {
+        attendance.setStartDate(request.getStartDate());
+        attendance.setEndDate(request.getEndDate());
 
-            LocalDate today = LocalDate.now();
+        return attendanceRepository.save(attendance);
+    }
+    @Override
+    public List<Attendance> findAll() {
 
-            List<User> users = userRepository.findAll();
+        return attendanceRepository.findAll();
+    }
 
-            for (User user : users) {
+    @Override
+    public List<AttendanceAdminApproveResponse> getAll() {
 
-                Attendance attendance = attendanceRepository
-                        .findByUserIdAndWorkDate(user.getId(), today)
-                        .orElseGet(() -> {
-                            Attendance newAttendance = new Attendance();
-                            newAttendance.setUser(user);
-                            newAttendance.setWorkDate(today);
-                            newAttendance.setStatus("ABS");
-                            return newAttendance;
-                        });
+        List<AttendanceRequest> attendanceRequests = attendanceStaffRequestRepository.findAll();
 
-                if (attendance.getStatus() == null) {
-                    attendance.setStatus("ABS");
-                }
+        return attendanceRequests
+                .stream()
+                .map(attendanceStaffResponse::toResponse)
+                .toList();
 
+    }
+
+    @Override
+    public AttendanceRequest createAttendanceStaffRequest(AttendanceRequest attendanceRequest) {
+
+        User user = userRepository.findById(attendanceRequest.getUser().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        attendanceRequest.setUser(user);
+        attendanceRequest.setApprovedType("PENDING");
+        attendanceRequest.setRequestDate(LocalDateTime.now());
+        attendanceRequest.setCreatedAt(LocalDateTime.now());
+
+        notificationService.sendMessage(
+                attendanceRequest.getRequestType(),
+                Notification.builder()
+                        .status(PENDING)
+                        .message("Attendance request has been created")
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        return attendanceStaffRequestRepository.save(attendanceRequest);
+    }
+//    @Override
+//    public AttendanceRequest createAttendanceStaffRequest(AttendanceRequest attendanceRequest) {
+//        userRepository.findById(attendanceRequest.getUser().getId())
+//                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+//
+//        attendanceRequest.setReason(attendanceRequest.getReason());
+//        attendanceRequest.setRequestType(attendanceRequest.getRequestType());
+//        attendanceRequest.setApprovedType("PENDING");
+//        attendanceRequest.setRequestDate(LocalDateTime.now());
+//        attendanceRequest.setCreatedAt(LocalDateTime.now());
+//
+////        Notification notification = new Notification(
+////                STR."New attendance request from user ID: \{attendanceRequest.getUser().getId()}",
+////                "ATTENDANCE_REQUEST",
+////                LocalDateTime.now()
+////        );
+////
+////        messagingTemplate.convertAndSend("/topic/admin-notifications", notification);
+//        return attendanceStaffRequestRepository.save(attendanceRequest);
+//    }
+
+    @Override
+    public List<AttendanceRequest> GetAllAttendanceRequests() {
+        return  attendanceStaffRequestRepository.findAll();
+    }
+
+    @Override
+    public AttendanceRequest approveAttendanceStaffRequest(UUID id, AttendanceRequest request) {
+
+        AttendanceRequest existingRequest = attendanceStaffRequestRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Attendance request not found"));
+
+        existingRequest.setApprovedType(request.getApprovedType());
+        existingRequest.setRejectReason(request.getRejectReason());
+        existingRequest.setApprovedDate(LocalDateTime.now());
+        existingRequest.setApproveId(request.getApproveId());
+        existingRequest.setUpdatedAt(LocalDateTime.now());
+
+        return attendanceStaffRequestRepository.save(existingRequest);
+    }
+
+    @Scheduled(cron = "0 30 17 * * MON-SAT", zone = "Asia/Phnom_Penh")
+    public void markAbsentAtFiveThirtyPM() {
+        LocalDate today = LocalDate.now();
+        List<User> users = userRepository.findAll();
+        for (User user : users) {
+            boolean exists = attendanceRepository
+                    .existsByUserIdAndWorkDate(user.getId(), today);
+            if (!exists) {
+                Attendance attendance = new Attendance();
+                attendance.setUser(user);
+                attendance.setWorkDate(today);
+                attendance.setStatus("ABSENT");
                 attendanceRepository.save(attendance);
             }
         }
-
-        public void initializeAttendance(List<User> users) {
-
-            LocalDate today = LocalDate.now();
-
-            for (User user : users) {
-
-                boolean exists = attendanceRepository
-                        .existsByUserIdAndWorkDate(user.getId(), today);
-
-                if (!exists) {
-                    Attendance attendance = new Attendance();
-                    attendance.setUser(user);
-                    attendance.setWorkDate(today);
-                    attendance.setStatus("ABS");
-
-                    attendanceRepository.save(attendance);
-                }
-            }
-        }
     }
+
+}

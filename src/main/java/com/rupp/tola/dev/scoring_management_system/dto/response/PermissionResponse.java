@@ -24,4 +24,7 @@ public class PermissionResponse {
 
     private List<UUID> roleIds;
 
+    private List<String> roleNames;
+
+
 }

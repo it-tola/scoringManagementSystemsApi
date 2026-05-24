@@ -18,5 +18,7 @@ public interface PermissionService {
 
     PermissionResponse getById(UUID id);
 
+//    List<PermissionResponse> getAll();
+
     List<PermissionResponse> findByModule(String module);
 }

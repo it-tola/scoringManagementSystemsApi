@@ -2,6 +2,8 @@ package com.rupp.tola.dev.scoring_management_system.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -25,9 +27,11 @@ public class AuditLog {
 	@Column(name = "action")
 	private String action;
 
+	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "new_data", columnDefinition = "jsonb")
 	private String newData;
 
+	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "old_data", columnDefinition = "jsonb")
 	private String oldData;
 

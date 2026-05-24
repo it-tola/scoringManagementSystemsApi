@@ -3,6 +3,7 @@ package com.rupp.tola.dev.scoring_management_system.entity;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.rupp.tola.dev.scoring_management_system.audit.AuditListener;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -11,7 +12,7 @@ import lombok.Data;
 ))
 @Entity
 @Data
-
+@EntityListeners(AuditListener.class)
 public class StudentAttendanceControl {
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)

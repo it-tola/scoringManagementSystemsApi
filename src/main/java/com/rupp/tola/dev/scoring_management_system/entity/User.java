@@ -32,6 +32,9 @@ public class User implements UserDetails {
 	@Column(name = "email", length = 25, nullable = false, unique = true)
 	private String email;
 
+	@Column(name = "gender", nullable = false, length = 6)
+	private String gender;
+
 	@Column(name = "password_hash", nullable = false , length = 255)
 	private String password;
 

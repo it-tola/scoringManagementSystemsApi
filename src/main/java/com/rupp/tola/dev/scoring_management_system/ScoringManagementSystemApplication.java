@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableScheduling
 @Slf4j
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.rupp.tola.dev.scoring_management_system")
 public class ScoringManagementSystemApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ScoringManagementSystemApplication.class, args);

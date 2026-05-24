@@ -17,12 +17,18 @@ public interface AttendanceStudentControlMapper {
 	@Mapping(target = "status",source = "status")
 	StudentAttendanceControl toEntity(AttendanceStudentControlRequest attendanceStudentControlRequest);
 
-
     @Mapping(target = "id",source = "id")
     @Mapping(target = "status",source = "status")
     @Mapping(target = "classId",source = "clazz.id")
-    @Mapping(target = "subjectId",source = "subject.id")
     @Mapping(target = "studentId",source = "student.id")
+    @Mapping(target = "subjectName",source = "subject.name")
+    @Mapping(target = "className",source = "clazz.name")
+    @Mapping(target = "subjectId",source = "subject.id")
+    @Mapping(target = "khFirstName",source = "student.khFirstName")
+    @Mapping(target = "fullName",source = "user.fullName")
+    @Mapping(target = "khLastName",source = "student.khLastName")
+    @Mapping(target = "enFirstName",source = "student.enFirstName")
+    @Mapping(target = "enLastName",source = "student.enLastName")
     @Mapping(target = "idDeleted",source = "idDeleted")
     AttendanceStudentControlResponse RESPONSE(StudentAttendanceControl studentAttendanceControl);
 

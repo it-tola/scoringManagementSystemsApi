@@ -45,6 +45,7 @@ public class StudentAttendanceControlServiceImpl implements StudentAttendanceCon
 
     @Override
     public List<StudentAttendanceControl> getAll() {
+
         return studentAttendanceControlRepository.findAll();
     }
 }

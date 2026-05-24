@@ -47,6 +47,7 @@ public class DataSeeder implements CommandLineRunner {
             User admin = new User();
             admin.setFullName("admin");
             admin.setEmail("admin@gmail.com");
+            admin.setGender("MALE");
             admin.setPassword(passwordEncoder.encode("admin123"));
             admin.setVerified(true);
             admin.setRole(roleAdmin);

@@ -1,3 +1,4 @@
+#in localhost work group
 #services:
 #    postgres:
 #        image: postgres:18-alpine
@@ -40,34 +41,77 @@
 #
 #volumes:
 #    pg_data:
-
+#  in my environment for development in local
 services:
-    postgres:
-        image: postgres:18-alpine
-        container_name: SM_Postgres
-        restart: unless-stopped
-        environment:
-            POSTGRES_DB: SM
-            POSTGRES_USER: SMUSER
-            POSTGRES_PASSWORD: SMPW
-        ports:
-            - "4321:5432"
-        volumes:
-            - pg_data:/var/lib/postgresql/data
+  postgres:
+    image: postgres:17-alpine
+    container_name: SM_Postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: SM
+      POSTGRES_USER: SMUSER
+      POSTGRES_PASSWORD: SMPW
+    ports:
+      - "4321:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
 
-    pgadmin:
-        image: dpage/pgadmin4
-        container_name: pgadmin_container
-        environment:
-            PGADMIN_DEFAULT_EMAIL: sm@gmail.com
-            PGADMIN_DEFAULT_PASSWORD: smpw
-        ports:
-            - "5050:80"
-        volumes:
-            - pgadmin_data:/var/lib/pgadmin   # ✅ FIXED
-        depends_on:
-            - postgres
+  pgAdmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_container
+    environment:
+      PGADMIN_DEFAULT_EMAIL: sm@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: smpw
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
 
 volumes:
-    pg_data:
-    pgadmin_data:
+  pg_data:
+  pgadmin_data:
+
+#in local network for test before put in to production
+
+#services:
+#  postgres:
+#    image: postgres:17-alpine
+#    container_name: school_postgres
+#    restart: unless-stopped
+#    environment:
+#      POSTGRES_DB: schoolDb
+#      POSTGRES_USER: schoolUser
+#      POSTGRES_PASSWORD: schoolPass
+#    ports:
+#      - "5432:5432"
+#    command: ["postgres", "-c", "listen_addresses=*"]
+#    volumes:
+#      - pg_data:/var/lib/postgresql/data
+#    networks:
+#      - school_net
+#
+#  pgadmin:
+#    image: dpage/pgadmin4
+#    container_name: school_pgadmin
+#    restart: unless-stopped
+#    environment:
+#      PGADMIN_DEFAULT_EMAIL: admin@school.com
+#      PGADMIN_DEFAULT_PASSWORD: admin123
+#    ports:
+#      - "5050:80"
+#    volumes:
+#      volumes:
+#        - pgadmin_data:/var/lib/pgadmin
+#    depends_on:
+#      - postgres
+#    networks:
+#      - school_net
+#
+#volumes:
+#  pg_data:
+#  pgadmin_data:
+#
+#networks:
+#  school_net:
