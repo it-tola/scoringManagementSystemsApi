@@ -118,11 +118,11 @@ spring:
           auth: true
           starttls:
             enable: true
-            required: true
+          ssl:
+            trust: smtp.sendgrid.net
           connectiontimeout: 10000
           timeout: 10000
           writetimeout: 10000
-        debug: false
   h2:
     console:
       enabled: false

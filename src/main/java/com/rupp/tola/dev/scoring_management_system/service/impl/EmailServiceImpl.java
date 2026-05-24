@@ -154,7 +154,6 @@ public class EmailServiceImpl implements EmailService {
 
 	private void sendEmail(String to, String token, String path, String message) {
 		try {
-			// ✅ Uses baseUrl from config — works in production
 			String actionUrl = baseUrl + path + "?token=" + token;
 
 			String content = buildEmailContent("Email Verification", message, actionUrl);
@@ -167,8 +166,8 @@ public class EmailServiceImpl implements EmailService {
 			mailSender.send(mimeMessage);
 			log.info("Email sent successfully to {}", to);
 		} catch (Exception e) {
-			log.error("Failed to send email to {}: {}", to, e.getMessage(), e);
-			throw new RuntimeException("Failed to send email", e);
+			log.error("Failed to send email", e);
+			throw new RuntimeException(e.getMessage(), e);
 		}
 	}
 
