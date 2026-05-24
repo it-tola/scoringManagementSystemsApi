@@ -100,7 +100,6 @@
 //	}
 //}
 
-
 package com.rupp.tola.dev.scoring_management_system.service.impl;
 
 import com.sendgrid.*;
@@ -131,77 +130,67 @@ public class EmailServiceImpl implements EmailService {
 
 	@Override
 	public void sendVerificationEmail(String email, String verificationToken) {
-
 		String actionUrl = baseUrl + "/auth/signup/verify?token=" + verificationToken;
-
 		String content = buildEmailContent(
 				"Email Verification",
 				"Click the button below to verify your email address:",
 				actionUrl
 		);
-
 		sendEmail(email, "Email Verification", content);
 	}
 
 	@Override
 	public void sendOtpResetPassword(String email, String otp) {
-
 		String content = buildEmailContent(
 				"Reset Password OTP",
-				"Your OTP is: " + otp,
-				""
+				"Your OTP code is: <strong style='font-size:24px;letter-spacing:4px;color:#333;'>" + otp + "</strong>",
+				null  // no action button for OTP
 		);
-
 		sendEmail(email, "Reset Password OTP", content);
 	}
 
 	private void sendEmail(String to, String subject, String htmlContent) {
 		try {
-
 			Email from = new Email(fromEmail);
 			Email toEmail = new Email(to.trim());
 			Content content = new Content("text/html", htmlContent);
-
 			Mail mail = new Mail(from, subject, toEmail, content);
 
 			SendGrid sg = new SendGrid(apiKey);
 			Request request = new Request();
-
 			request.setMethod(Method.POST);
 			request.setEndpoint("mail/send");
 			request.setBody(mail.build());
 
 			Response response = sg.api(request);
-
 			log.info("SendGrid email sent to {} | status: {}", to, response.getStatusCode());
 
+			if (response.getStatusCode() >= 400) {
+				log.error("SendGrid rejected email | status: {} | body: {}",
+						response.getStatusCode(), response.getBody());
+				throw new RuntimeException("Email rejected by SendGrid: " + response.getStatusCode());
+			}
+
 		} catch (IOException e) {
-			log.error("SendGrid email failed", e);
+			log.error("SendGrid email failed to {}", to, e);
 			throw new RuntimeException("Email sending failed: " + e.getMessage(), e);
 		}
 	}
 
 	private String buildEmailContent(String subject, String message, String actionUrl) {
+		String buttonHtml = (actionUrl == null || actionUrl.isBlank())
+				? ""
+				: "<a href='" + actionUrl + "' style='display:inline-block;margin:20px;padding:10px 20px;" +
+				  "background:#007bff;color:#fff;text-decoration:none;border-radius:5px;'>Proceed</a>";
+
 		return """
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;
                             border-radius: 8px; background-color: #f9f9f9; text-align: center;">
-
                     <h2 style="color: #333;">%s</h2>
-
                     <p style="font-size: 16px; color: #555;">%s</p>
-
                     %s
-
-                    <p style="font-size: 12px; color: #aaa;">This is an automated message.</p>
-
+                    <p style="font-size: 12px; color: #aaa;">This is an automated message. Do not reply.</p>
                 </div>
-                """
-				.formatted(
-						subject,
-						message,
-						(actionUrl == null || actionUrl.isEmpty())
-								? ""
-								: "<a href='" + actionUrl + "' style='display:inline-block;margin:20px;padding:10px 20px;background:#007bff;color:#fff;text-decoration:none;border-radius:5px;'>Proceed</a>"
-				);
+                """.formatted(subject, message, buttonHtml);
 	}
 }

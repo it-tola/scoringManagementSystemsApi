@@ -75,8 +75,11 @@
 #uploads:
 #  department: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
 #  subject: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
+
+
+
 server:
-  port: 8080
+  port: ${PORT:8080}
   servlet:
     context-path: /api/v1
 
@@ -132,7 +135,6 @@ uploads:
   department: ${UPLOAD_DIR:/tmp/uploads}/department
   subject: ${UPLOAD_DIR:/tmp/uploads}/subject
 
-# 🚀 SENDGRID CONFIG (NO SMTP)
 sendgrid:
-  api-key: ${SENDGRID_API_KEY}
+  api-key: ${SENDGRID_API_KEY:dummy-key}
   from-email: ${SENDGRID_FROM_EMAIL:no-reply@yourdomain.com}
