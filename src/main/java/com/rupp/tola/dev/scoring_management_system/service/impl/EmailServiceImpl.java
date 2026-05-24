@@ -100,15 +100,19 @@
 //	}
 //}
 
+
+
 package com.rupp.tola.dev.scoring_management_system.service.impl;
 
+import com.rupp.tola.dev.scoring_management_system.service.EmailService;
 import com.sendgrid.*;
 import com.sendgrid.helpers.mail.Mail;
 import com.sendgrid.helpers.mail.objects.Content;
 import com.sendgrid.helpers.mail.objects.Email;
-import com.rupp.tola.dev.scoring_management_system.service.EmailService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -130,67 +134,148 @@ public class EmailServiceImpl implements EmailService {
 
 	@Override
 	public void sendVerificationEmail(String email, String verificationToken) {
-		String actionUrl = baseUrl + "/auth/signup/verify?token=" + verificationToken;
+
+		String actionUrl =
+				baseUrl + "/auth/signup/verify?token=" + verificationToken;
+
 		String content = buildEmailContent(
 				"Email Verification",
 				"Click the button below to verify your email address:",
 				actionUrl
 		);
+
 		sendEmail(email, "Email Verification", content);
 	}
 
 	@Override
 	public void sendOtpResetPassword(String email, String otp) {
+
 		String content = buildEmailContent(
 				"Reset Password OTP",
-				"Your OTP code is: <strong style='font-size:24px;letter-spacing:4px;color:#333;'>" + otp + "</strong>",
-				null  // no action button for OTP
+				"Use this OTP to reset your password:",
+				otp
 		);
+
 		sendEmail(email, "Reset Password OTP", content);
 	}
 
 	private void sendEmail(String to, String subject, String htmlContent) {
-		try {
-			Email from = new Email(fromEmail);
-			Email toEmail = new Email(to.trim());
-			Content content = new Content("text/html", htmlContent);
-			Mail mail = new Mail(from, subject, toEmail, content);
 
-			SendGrid sg = new SendGrid(apiKey);
-			Request request = new Request();
+		try {
+
+			log.info("SENDGRID API KEY EXISTS: {}", apiKey != null);
+			log.info("FROM EMAIL: {}", fromEmail);
+
+			Email from = new Email(fromEmail);
+
+			Email toEmail = new Email(to.trim());
+
+			Content content =
+					new Content("text/html", htmlContent);
+
+			Mail mail =
+					new Mail(from, subject, toEmail, content);
+
+			SendGrid sendGrid =
+					new SendGrid(apiKey);
+
+			Request request =
+					new Request();
+
 			request.setMethod(Method.POST);
+
 			request.setEndpoint("mail/send");
+
 			request.setBody(mail.build());
 
-			Response response = sg.api(request);
-			log.info("SendGrid email sent to {} | status: {}", to, response.getStatusCode());
+			Response response =
+					sendGrid.api(request);
 
-			if (response.getStatusCode() >= 400) {
-				log.error("SendGrid rejected email | status: {} | body: {}",
-						response.getStatusCode(), response.getBody());
-				throw new RuntimeException("Email rejected by SendGrid: " + response.getStatusCode());
-			}
+			log.info(
+					"Email sent successfully. Status Code: {}",
+					response.getStatusCode()
+			);
 
 		} catch (IOException e) {
-			log.error("SendGrid email failed to {}", to, e);
-			throw new RuntimeException("Email sending failed: " + e.getMessage(), e);
+
+			log.error("SendGrid Email Error", e);
+
+			throw new RuntimeException(
+					"Failed to send email",
+					e
+			);
 		}
 	}
 
-	private String buildEmailContent(String subject, String message, String actionUrl) {
-		String buttonHtml = (actionUrl == null || actionUrl.isBlank())
-				? ""
-				: "<a href='" + actionUrl + "' style='display:inline-block;margin:20px;padding:10px 20px;" +
-				  "background:#007bff;color:#fff;text-decoration:none;border-radius:5px;'>Proceed</a>";
+	private String buildEmailContent(
+			String subject,
+			String message,
+			String actionUrl
+	) {
 
 		return """
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;
-                            border-radius: 8px; background-color: #f9f9f9; text-align: center;">
-                    <h2 style="color: #333;">%s</h2>
-                    <p style="font-size: 16px; color: #555;">%s</p>
-                    %s
-                    <p style="font-size: 12px; color: #aaa;">This is an automated message. Do not reply.</p>
+                <div style="
+                    font-family: Arial, sans-serif;
+                    max-width: 600px;
+                    margin: auto;
+                    padding: 20px;
+                    border-radius: 8px;
+                    background-color: #f9f9f9;
+                    text-align: center;
+                ">
+
+                    <h2 style="color: #333;">
+                        %s
+                    </h2>
+
+                    <p style="
+                        font-size: 16px;
+                        color: #555;
+                    ">
+                        %s
+                    </p>
+
+                    <a href="%s"
+                       style="
+                        display: inline-block;
+                        margin: 20px 0;
+                        padding: 10px 20px;
+                        font-size: 16px;
+                        color: #fff;
+                        background-color: #007bff;
+                        text-decoration: none;
+                        border-radius: 5px;
+                    ">
+                        Proceed
+                    </a>
+
+                    <p style="
+                        font-size: 14px;
+                        color: #777;
+                    ">
+                        Or copy and paste this link:
+                    </p>
+
+                    <p style="
+                        font-size: 14px;
+                        color: #007bff;
+                    ">
+                        %s
+                    </p>
+
+                    <p style="
+                        font-size: 12px;
+                        color: #aaa;
+                    ">
+                        This is an automated message.
+                    </p>
+
                 </div>
-                """.formatted(subject, message, buttonHtml);
+                """.formatted(
+				subject,
+				message,
+				actionUrl,
+				actionUrl
+		);
 	}
 }

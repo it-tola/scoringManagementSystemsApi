@@ -77,16 +77,17 @@
 #  subject: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
 
 
-
 server:
-  port: ${PORT:8080}
+  port: 8080
+
   servlet:
     context-path: /api/v1
 
 app:
-  base-url: ${APP_BASE_URL:http://localhost:8080/api/v1}
+  base-url: ${APP_BASE_URL:https://scoringmanagementsystemsapi-production.up.railway.app/api/v1}
+
   cors:
-    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173}
+    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173,https://scoring-management-systems.tola-dev001.workers.dev}
 
 spring:
   datasource:
@@ -98,7 +99,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+
     show-sql: false
+
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -126,9 +129,11 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
+
   api-docs:
     path: /v3/api-docs
     enabled: true
+
   packages-to-scan: com.rupp.tola.dev.scoring_management_system
 
 uploads:
@@ -136,5 +141,5 @@ uploads:
   subject: ${UPLOAD_DIR:/tmp/uploads}/subject
 
 sendgrid:
-  api-key: ${SENDGRID_API_KEY:dummy-key}
-  from-email: ${SENDGRID_FROM_EMAIL:no-reply@yourdomain.com}
+  api-key: ${SENDGRID_API_KEY}
+  from-email: ${SENDGRID_FROM_EMAIL}
