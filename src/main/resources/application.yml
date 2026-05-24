@@ -110,25 +110,6 @@ spring:
       max-request-size: 10MB
       file-size-threshold: 2KB
 
-  mail:
-    host: smtp.sendgrid.net
-    port: 587
-    username: Nam Tola
-    password: ${SENDGRID_API_KEY}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
-          ssl:
-            trust: smtp.sendgrid.net
-          connectiontimeout: 10000
-          timeout: 10000
-          writetimeout: 10000
-        debug: false
-
   h2:
     console:
       enabled: false
@@ -150,3 +131,8 @@ springdoc:
 uploads:
   department: ${UPLOAD_DIR:/tmp/uploads}/department
   subject: ${UPLOAD_DIR:/tmp/uploads}/subject
+
+# 🚀 SENDGRID CONFIG (NO SMTP)
+sendgrid:
+  api-key: ${SENDGRID_API_KEY}
+  from-email: ${SENDGRID_FROM_EMAIL:no-reply@yourdomain.com}
