@@ -25,8 +25,9 @@ public class CloudinaryService {
 
             return uploadResult.get("secure_url").toString();
 
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to upload image");
+        }catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException(e.getMessage());
         }
     }
 }
