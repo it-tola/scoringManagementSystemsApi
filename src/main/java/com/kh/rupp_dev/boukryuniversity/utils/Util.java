@@ -2,7 +2,10 @@ package com.kh.rupp_dev.boukryuniversity.utils;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+
+import ch.qos.logback.core.util.StringUtil;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,9 +33,7 @@ public class Util {
                 throw new IllegalArgumentException("File is null");
             }
 
-            String extension = Objects.requireNonNull(file.getOriginalFilename())
-                    .substring(file.getOriginalFilename().lastIndexOf(".") + 1)
-                    .toLowerCase();
+            String extension = StringUtils.getFilenameExtension(file.getOriginalFilename()); 
 
             if(!IMAGE_EXTENSIONS.contains(extension)) {
                 throw new IllegalArgumentException("File is not a valid file name");

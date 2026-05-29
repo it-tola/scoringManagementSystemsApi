@@ -262,4 +262,10 @@ public class AuthServiceImpl implements AuthService {
 				.orElseThrow(() -> new UsernameNotFoundException("User not found with UUID: " + uuid));
 	}
 
+	@Override
+	public UserResponse me() {
+		User user = this.getUserAuthenticated();
+		return userMapper.toResponse(user);
+	}
+
 }

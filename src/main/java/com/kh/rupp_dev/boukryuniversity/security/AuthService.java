@@ -81,4 +81,6 @@ public interface AuthService {
 	 */
 	User getUserAuthenticated();
 
+	UserResponse me();
+
 }

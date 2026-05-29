@@ -78,4 +78,10 @@ public class UserController {
 		return ResponseEntity.ok(SingleResponse.success("Update status successfully.", null));
 	}
 
+	@GetMapping("/me")
+	public ResponseEntity<SingleResponse<UserResponse>> me() {
+		UserResponse response = authService.me();
+		return ResponseEntity.ok().body(SingleResponse.success("Successfully to retrieve infomation user." , response));
+	}
+
 }

@@ -16,7 +16,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -72,6 +72,5 @@ springdoc:
   packages-to-scan: com.rupp.tola.dev.scoring_management_system
 
 uploads:
-  department: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/department
-  subject: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/subject
-
+  department: /home/chamreunvira/Desktop/SpringBoot/BouKryUniversitySystem/uploads/department
+  subject: /home/chamreunvira/Desktop/SpringBoot/BouKryUniversitySystem/uploads/subject
