@@ -142,7 +142,7 @@ public class AuthServiceImpl implements AuthService {
 		user.setVerified(false);
 
 		Role role = roleRepository.findByNameAndStatus(request.getRole(), Status.ACTIVE.name())
-						.orElseThrow(()-> new ResourceNotFoundException("Role not found with name: " + RoleName.ROLE_STAFF.name()));
+						.orElseThrow(()-> new ResourceNotFoundException("Role not found with name: " + request.getRole()));
 
 		user.setRole(role);
 		log.info("New user created: {}", user);

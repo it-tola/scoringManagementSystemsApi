@@ -20,7 +20,11 @@ public class StudentResponse {
     private UUID id;
 
     private UUID classId;
-    
+
+    private String departmentId;
+
+    private String departmentName;
+
     private String className;
 
     private String studentCode;
