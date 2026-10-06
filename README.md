@@ -1,6 +1,6 @@
 # 🎓 Scoring Management System - Documentation
 
-This project is a backend system built with **Spring Boot** for managing students, attendance, courses, departments, roles, permissions, and authentication in an educational environment.
+This project is a backend system built with **Spring Boot** for managing students, attendance, courses, departments, roles, permissions, and authentication in an educational environment!
 
 ---
 
