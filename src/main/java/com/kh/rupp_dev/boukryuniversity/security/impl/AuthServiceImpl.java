@@ -8,7 +8,6 @@ import com.kh.rupp_dev.boukryuniversity.dto.response.UserResponse;
 import com.kh.rupp_dev.boukryuniversity.entity.RefreshToken;
 import com.kh.rupp_dev.boukryuniversity.entity.Role;
 import com.kh.rupp_dev.boukryuniversity.entity.User;
-import com.kh.rupp_dev.boukryuniversity.constant.RoleName;
 import com.kh.rupp_dev.boukryuniversity.constant.Status;
 import com.kh.rupp_dev.boukryuniversity.exception.ResourceNotFoundException;
 import com.kh.rupp_dev.boukryuniversity.jwt.JwtService;
