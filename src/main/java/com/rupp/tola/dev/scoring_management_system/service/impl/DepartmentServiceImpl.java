@@ -9,6 +9,7 @@ import com.rupp.tola.dev.scoring_management_system.exception.ResourceNotFoundExc
 import com.rupp.tola.dev.scoring_management_system.mapper.DepartmentMapper;
 import com.rupp.tola.dev.scoring_management_system.repository.DepartmentRepository;
 import com.rupp.tola.dev.scoring_management_system.service.DepartmentService;
+import com.rupp.tola.dev.scoring_management_system.service.util.CloudinaryService;
 import com.rupp.tola.dev.scoring_management_system.utils.Util;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,23 +33,57 @@ public class DepartmentServiceImpl implements DepartmentService {
     private String UPLOAD_DIRECTORY ;
     private final DepartmentRepository departmentRepository;
     private final DepartmentMapper departmentMapper;
+    private final CloudinaryService cloudinaryService;
+
 
     @Override
     public DepartmentResponse create(DepartmentRequest request) {
+
         validateDuplicate(request);
 
         Department department = departmentMapper.toEntity(request);
-        if(request.getImage() != null && !request.getImage().isEmpty()) {
-            String imageName = Util.uploadImage(request.getImage() , UPLOAD_DIRECTORY);
-            department.setThumbnail(imageName);
+
+        if (request.getImage() != null &&
+                !request.getImage().isEmpty()) {
+
+            String imageUrl =
+                    cloudinaryService.uploadImage(request.getImage());
+
+            department.setThumbnail(imageUrl);
         }
-        Long departmentCode = departmentRepository.getNextDepartmentSequence();
-        String code = CodePrefix.DEPARTMENT_CODE_PREFIX +  String.format("%04d", departmentCode);
+
+        Long departmentCode =
+                departmentRepository.getNextDepartmentSequence();
+
+        String code =
+                CodePrefix.DEPARTMENT_CODE_PREFIX +
+                        String.format("%04d", departmentCode);
+
         department.setCode(code);
+
         Department saved = departmentRepository.save(department);
+
         log.info("Department created with id {}", saved.getId());
+
         return departmentMapper.toResponse(saved);
     }
+
+//    @Override
+//    public DepartmentResponse create(DepartmentRequest request) {
+//        validateDuplicate(request);
+//
+//        Department department = departmentMapper.toEntity(request);
+//        if(request.getImage() != null && !request.getImage().isEmpty()) {
+//            String imageName = Util.uploadImage(request.getImage() , UPLOAD_DIRECTORY);
+//            department.setThumbnail(imageName);
+//        }
+//        Long departmentCode = departmentRepository.getNextDepartmentSequence();
+//        String code = CodePrefix.DEPARTMENT_CODE_PREFIX +  String.format("%04d", departmentCode);
+//        department.setCode(code);
+//        Department saved = departmentRepository.save(department);
+//        log.info("Department created with id {}", saved.getId());
+//        return departmentMapper.toResponse(saved);
+//    }
 
     @Override
     @Transactional(readOnly = true)

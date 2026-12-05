@@ -58,7 +58,7 @@ public class StudentsController {
 
 	@PutMapping(path = "/{uuid}")
 	public ResponseEntity<SingleResponse<StudentResponse>> update(@PathVariable UUID uuid,
-			@Valid @RequestBody StudentRequest request) {
+	                                                              @Valid @RequestBody StudentRequest request) {
 		StudentResponse response = studentService.update(uuid, request);
 		return ResponseEntity.ok(SingleResponse.success("Successfully updated student.", response));
 	}

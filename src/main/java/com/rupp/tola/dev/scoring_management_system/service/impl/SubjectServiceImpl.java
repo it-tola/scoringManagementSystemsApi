@@ -11,6 +11,7 @@ import com.rupp.tola.dev.scoring_management_system.mapper.SubjectMapper;
 import com.rupp.tola.dev.scoring_management_system.repository.DepartmentRepository;
 import com.rupp.tola.dev.scoring_management_system.repository.SubjectRepository;
 import com.rupp.tola.dev.scoring_management_system.service.SubjectService;
+import com.rupp.tola.dev.scoring_management_system.service.util.CloudinaryService;
 import com.rupp.tola.dev.scoring_management_system.utils.Util;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,23 +37,53 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository subjectRepository;
     private final DepartmentRepository departmentRepository;
     private final SubjectMapper subjectMapper;
-
+    private final CloudinaryService cloudinaryService;
     @Override
     public SubjectResponse create(SubjectRequest request) {
 
         Subject subject = subjectMapper.toEntity(request);
-        if(request.getImage() != null && !request.getImage().isEmpty()){
-            String imageName = Util.uploadImage(request.getImage() , UPLOAD_DIRECTORY);
-            subject.setThumbnail(imageName);
+
+        // upload image to cloudinary
+        if (request.getImage() != null && !request.getImage().isEmpty()) {
+
+            String imageUrl = cloudinaryService.uploadImage(request.getImage());
+
+            subject.setThumbnail(imageUrl);
         }
+
         subject.setDepartment(findDepartmentById(request.getDepartmentId()));
+
         Long subjectNumber = subjectRepository.getNextSequenceSubject();
-        String code = CodePrefix.SUBJECT_CODE_PREFIX + String.format("%04d" , subjectNumber);
+
+        String code =
+                CodePrefix.SUBJECT_CODE_PREFIX +
+                        String.format("%04d", subjectNumber);
+
         subject.setCode(code);
+
         Subject saved = subjectRepository.save(subject);
+
         log.info("Subject created with id {}", saved.getId());
+
         return subjectMapper.toResponse(saved);
     }
+//
+//    @Override
+//    public SubjectResponse create(SubjectRequest request) {
+//
+//        Subject subject = subjectMapper.toEntity(request);
+//        if(request.getImage() != null && !request.getImage().isEmpty()){
+//            String imageName = Util.uploadImage(request.getImage() , UPLOAD_DIRECTORY);
+//            subject.setThumbnail(imageName);
+//        }
+//        subject.setDepartment(findDepartmentById(request.getDepartmentId()));
+//        Long subjectNumber = subjectRepository.getNextSequenceSubject();
+//        String code = CodePrefix.SUBJECT_CODE_PREFIX + String.format("%04d" , subjectNumber);
+//        subject.setCode(code);
+//        Subject saved = subjectRepository.save(subject);
+//        log.info("Subject created with id {}", saved.getId());
+//        return subjectMapper.toResponse(saved);
+//    }
 
     @Override
     @Transactional(readOnly = true)

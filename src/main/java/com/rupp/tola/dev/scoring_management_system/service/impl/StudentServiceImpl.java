@@ -50,7 +50,7 @@ public class StudentServiceImpl implements StudentService {
 	public StudentResponse create(StudentRequest request) {
 		Student student = studentMapper.toEntity(request);
 		Class clazz = classRepository.findById(request.getClassId())
-						.orElseThrow(() -> new ResourceNotFoundException("Class not found"));
+				.orElseThrow(() -> new ResourceNotFoundException("Class not found"));
 		student.setClazz(clazz);
 		student.setDateOfBirth(Util.convertToLocalDate(request.getDateOfBirth()));
 		student.setEnrollmentDate(Util.convertToLocalDate(request.getEnrollmentDate()));
@@ -82,7 +82,7 @@ public class StudentServiceImpl implements StudentService {
 
 		Student updated = studentRepository.save(student);
 		log.info("Student Update with ID: {}", uuid);
-        return studentMapper.toResponse(updated);
+		return studentMapper.toResponse(updated);
 	}
 
 	@Override
@@ -106,7 +106,7 @@ public class StudentServiceImpl implements StudentService {
 		if(request.getFile() != null && request.getFile().isEmpty()) {
 			throw new ResourceNotFoundException("Student file not found");
 		}
-		
+
 		List<Student> studentList = excelService.importStudents(request.getFile());
 		if (studentList.isEmpty()) {
 			log.warn("No students found in the imported file");
@@ -128,7 +128,7 @@ public class StudentServiceImpl implements StudentService {
 			student.setClazz(clazz);
 			student.getAddress().setStudent(student);
 		}
-		
+
 		List<Student> savedStudents = studentRepository.saveAll(studentList);
 		log.info("Imported {} students successfully", savedStudents.size());
 
