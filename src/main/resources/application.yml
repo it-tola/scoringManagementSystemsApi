@@ -1,113 +1,40 @@
-#server:
-#  port: 8080
-#  servlet:
-#    context-path: /api/v1
-#
-#app:
-#  cors:
-#    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173}
-#
-#spring:
-#  datasource:
-##    url: jdbc:postgresql://postgres:5432/SM
-##    url: jdbc:postgresql://localhost:4321/SM
-##    username: ${DB_USERNAME:SMUSER}
-##    password: ${DB_PASSWORD:SMPW}
-##    driver-class-name: org.postgresql.Driver
-#    url: jdbc:postgresql://kodama.proxy.rlwy.net:54779/university_systems #jdbc:postgresql://localhost:4321/SM
-#    username: postgres #${DB_USERNAME:SMUSER}
-#    password: OFuzEUdzncMVUIQsPXUXvzaRhLDLbSSK #${DB_PASSWORD:SMPW}
-#    driver-class-name: org.postgresql.Driver
-#
-#  jpa:
-#    hibernate:
-#      ddl-auto: update
-#    #      ddl-auto: create-drop
-#    show-sql: true
-#    properties:
-#      hibernate:
-#        dialect: org.hibernate.dialect.PostgreSQLDialect
-##        format_sql: true
-#
-#  liquibase:
-#    enabled: false
-#    change-log: classpath:db/changelog/db.changeLog-master.yaml
-#
-#  servlet:
-#    multipart:
-#      enabled: true
-#      max-file-size: 10MB
-#      max-request-size: 10MB
-#      file-size-threshold: 2KB
-#
-#  mail:
-#    host: smtp.gmail.com
-#    port: 587
-#    username: namtola4444@gmail.com
-#    password: zckf kihg bmpi azai
-#    properties:
-#      mail:
-#        smtp:
-#          auth: true
-#          starttls:
-#            enable: true
-#            required: true
-#        debug: false
-#
-#  h2:
-#    console:
-#      enabled: true
-#
-#jwt:
-#  secret: ${JWT_SECRET:your-super-secret-key-must-be-at-least-256-bits-long-for-hs256}
-#  expiration-ms: 86400000 # 24 hours
-#  expiration-refresh: 604800000 # 7 day
-#
-#springdoc:
-#  swagger-ui:
-#    path: /swagger-ui.html
-#    enabled: true
-#  api-docs:
-#    path: /v3/api-docs
-#    enabled: true
-#  packages-to-scan: com.rupp.tola.dev.scoring_management_system
-#
-#uploads:
-#  department: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
-#  subject: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity
-
-
 server:
+  address: 0.0.0.0
   port: 8080
-
   servlet:
     context-path: /api/v1
 
 app:
-  base-url: ${APP_BASE_URL:https://scoringmanagementsystemsapi-production.up.railway.app/api/v1}
-
   cors:
-    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173,https://scoring-management-systems.tola-dev001.workers.dev}
+    allowed-origins: ${ALLOW_ORIGINS:http://localhost:4200,http://localhost:5173}
 
+#testing in local computer
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://kodama.proxy.rlwy.net:54779/university_systems}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:OFuzEUdzncMVUIQsPXUXvzaRhLDLbSSK}
+    url: jdbc:postgresql://localhost:4321/SM
+    username: ${DB_USERNAME:SMUSER}
+    password: ${DB_PASSWORD:SMPW}
     driver-class-name: org.postgresql.Driver
+#testing in local network
+#spring:
+#  datasource:
+#    url: jdbc:postgresql://10.237.225.181:5432/schoolDb
+#    username: schoolUser
+#    password: schoolPass
 
   jpa:
     hibernate:
       ddl-auto: update
-
-    show-sql: false
-
+    #      ddl-auto: create-drop
+    show-sql: true
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  #        format_sql: true
 
   liquibase:
     enabled: false
+    change-log: classpath:db/changelog/db.changeLog-master.yaml
 
   servlet:
     multipart:
@@ -116,35 +43,38 @@ spring:
       max-request-size: 10MB
       file-size-threshold: 2KB
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: namtola4444@gmail.com
+    password: zckf kihg bmpi azai
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        debug: false
+
   h2:
     console:
-      enabled: false
+      enabled: true
 
 jwt:
   secret: ${JWT_SECRET:your-super-secret-key-must-be-at-least-256-bits-long-for-hs256}
-  expiration-ms: 86400000
-  expiration-refresh: 604800000
+  expiration-ms: 86400000 # 24 hours
+  expiration-refresh: 604800000 # 7 day
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
-
   api-docs:
     path: /v3/api-docs
     enabled: true
-
   packages-to-scan: com.rupp.tola.dev.scoring_management_system
 
 uploads:
-  department: ${UPLOAD_DIR:/tmp/uploads}/department
-  subject: ${UPLOAD_DIR:/tmp/uploads}/subject
-
-sendgrid:
-  api-key: ${SENDGRID_API_KEY}
-  from-email: ${SENDGRID_FROM_EMAIL}
-
-cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME}
-  api-key: ${CLOUDINARY_API_KEY}
-  api-secret: ${CLOUDINARY_API_SECRET}
+  department: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity/university
+  subject: /home/tola/Documents/springProjects/scoring_management_system/BoukryUniversity/subject
