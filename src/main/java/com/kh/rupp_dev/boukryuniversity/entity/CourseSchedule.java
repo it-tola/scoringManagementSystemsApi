@@ -42,4 +42,8 @@ public class CourseSchedule {
 
     @Column(name = "room", nullable = false)
     private Integer room;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "class_id")
+    private Class clazz;
 }

@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019_add_attendance_remarks
+      author: codex
+      changes:
+        - addColumn:
+            tableName: tbl_attendance
+            columns:
+              - column:
+                  name: remarks
+                  type: varchar(500)

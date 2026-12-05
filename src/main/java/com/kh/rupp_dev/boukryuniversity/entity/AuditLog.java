@@ -9,9 +9,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Map;
 
 @Entity
 @Table(name = "tbl_audit_log")
@@ -34,10 +38,12 @@ public class AuditLog {
 	private String action;
 
 	@Column(name = "new_data", columnDefinition = "jsonb")
-	private String newData;
+	@JdbcTypeCode(SqlTypes.JSON)
+	private Map<String, Object> newData;
 
 	@Column(name = "old_data", columnDefinition = "jsonb")
-	private String oldData;
+	@JdbcTypeCode(SqlTypes.JSON)
+	private Map<String, Object> oldData;
 
 	@Column(name = "change_at")
 	private LocalDateTime changeAt;

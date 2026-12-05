@@ -12,6 +12,8 @@ public interface SubjectService {
 
     List<SubjectResponse> getAll();
 
+    List<SubjectResponse> getAllByDepartment(UUID departmentId);
+
     SubjectResponse getById(UUID id);
 
     SubjectResponse update(UUID id, SubjectRequest request);

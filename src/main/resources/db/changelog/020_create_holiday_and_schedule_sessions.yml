@@ -1,0 +1,159 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020_create_holiday_and_schedule_sessions
+      author: codex
+      changes:
+        - createTable:
+            tableName: tbl_holiday_config
+            columns:
+              - column:
+                  name: holiday_config_id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: varchar(150)
+                  constraints: { nullable: false }
+              - column:
+                  name: name_kh
+                  type: varchar(150)
+              - column:
+                  name: khmer_lunar_label
+                  type: varchar(150)
+              - column:
+                  name: start_date
+                  type: date
+                  constraints: { nullable: false }
+              - column:
+                  name: end_date
+                  type: date
+                  constraints: { nullable: false }
+              - column:
+                  name: holiday_type
+                  type: varchar(32)
+                  constraints: { nullable: false }
+              - column:
+                  name: department_id
+                  type: uuid
+              - column:
+                  name: auto_attendance_action
+                  type: varchar(24)
+                  defaultValue: SKIP
+                  constraints: { nullable: false }
+              - column:
+                  name: active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints: { nullable: false }
+              - column:
+                  name: seeded
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints: { nullable: false }
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addForeignKeyConstraint:
+            baseTableName: tbl_holiday_config
+            baseColumnNames: department_id
+            referencedTableName: tbl_department
+            referencedColumnNames: department_id
+            constraintName: fk_holiday_config_department
+        - createIndex:
+            tableName: tbl_holiday_config
+            indexName: idx_holiday_config_dates
+            columns:
+              - column: { name: start_date }
+              - column: { name: end_date }
+              - column: { name: active }
+        - createIndex:
+            tableName: tbl_holiday_config
+            indexName: idx_holiday_config_department
+            columns:
+              - column: { name: department_id }
+        - createTable:
+            tableName: tbl_schedule_session
+            columns:
+              - column:
+                  name: schedule_session_id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: course_schedule_id
+                  type: uuid
+                  constraints: { nullable: false }
+              - column:
+                  name: session_date
+                  type: date
+                  constraints: { nullable: false }
+              - column:
+                  name: session_status
+                  type: varchar(32)
+                  defaultValue: SCHEDULED
+                  constraints: { nullable: false }
+              - column:
+                  name: cancellation_reason
+                  type: varchar(500)
+              - column:
+                  name: holiday_config_id
+                  type: uuid
+              - column:
+                  name: attendance_processed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints: { nullable: false }
+              - column:
+                  name: manual_override
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints: { nullable: false }
+              - column:
+                  name: updated_by_user_id
+                  type: uuid
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: tbl_schedule_session
+            columnNames: course_schedule_id, session_date
+            constraintName: uk_schedule_session_date
+        - addForeignKeyConstraint:
+            baseTableName: tbl_schedule_session
+            baseColumnNames: course_schedule_id
+            referencedTableName: tbl_course_schedule
+            referencedColumnNames: course_schedule_id
+            constraintName: fk_schedule_session_schedule
+        - addForeignKeyConstraint:
+            baseTableName: tbl_schedule_session
+            baseColumnNames: holiday_config_id
+            referencedTableName: tbl_holiday_config
+            referencedColumnNames: holiday_config_id
+            constraintName: fk_schedule_session_holiday
+        - addForeignKeyConstraint:
+            baseTableName: tbl_schedule_session
+            baseColumnNames: updated_by_user_id
+            referencedTableName: tbl_user
+            referencedColumnNames: user_id
+            constraintName: fk_schedule_session_updated_by
+        - createIndex:
+            tableName: tbl_schedule_session
+            indexName: idx_schedule_session_date_status
+            columns:
+              - column: { name: session_date }
+              - column: { name: session_status }

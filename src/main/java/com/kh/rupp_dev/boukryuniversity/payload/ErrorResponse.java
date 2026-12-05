@@ -28,16 +28,16 @@ public class ErrorResponse<T> {
     }
 
     public static <T> ErrorResponse<T> error(String message) {
-        return builderErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, message, null);
+        return builderErrorResponse(HttpStatus.BAD_REQUEST, message, null);
     }
 
     private static <T> ErrorResponse<T> builderErrorResponse(HttpStatus status, String message , T error) {
         return ErrorResponse
                 .<T>builder()
                 .success(false)
-                .status(HttpStatus.BAD_REQUEST.value())
+                .status(status.value())
                 .message(message)
-                .error(null)
+                .error(error)
                 .localDate(LocalDate.now())
                 .build();
     }

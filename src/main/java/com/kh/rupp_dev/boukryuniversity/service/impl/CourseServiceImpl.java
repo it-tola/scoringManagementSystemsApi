@@ -49,6 +49,7 @@ public class CourseServiceImpl implements CourseService {
         Semester semester = findSemesterById(request.getSemesterId());
         Subject subject = findSubjectById(request.getSubjectId());
         Course course = courseMapper.toEntity(request);
+        course.setDescription(normalizeOptionalDescription(request.getDescription()));
         User instructor = findInstructorById(request.getInstructorId());
         course.setInstructor(instructor);
         course.setStartAt(Util.convertToLocalDate(request.getStartAt()));
@@ -70,6 +71,7 @@ public class CourseServiceImpl implements CourseService {
         User instructor = findInstructorById(request.getInstructorId());
 
         courseMapper.updateFromRequest(request, course);
+        course.setDescription(normalizeOptionalDescription(request.getDescription()));
         course.setInstructor(instructor);
         course.setStartAt(Util.convertToLocalDate(request.getStartAt()));
         course.setEndAt(Util.convertToLocalDate(request.getEndAt()));
@@ -151,6 +153,10 @@ public class CourseServiceImpl implements CourseService {
         if (startAt.isAfter(endAt)) {
             throw new IllegalArgumentException("Course start date must be before or equal to end date.");
         }
+    }
+
+    private String normalizeOptionalDescription(String description) {
+        return description == null ? "" : description.trim();
     }
 
     private void validateTimeRange(LocalTime startTime, LocalTime endTime) {

@@ -78,6 +78,8 @@ public class SecurityConfig {
 								.requestMatchers("/api/v1/subjects/**").hasAnyRole("ADMIN", "STAFF")
 								.requestMatchers("/api/v1/semesters/**").hasAnyRole("ADMIN", "STAFF")
 								.requestMatchers("/api/v1/scores/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/class-schedules/**").hasAnyRole("ADMIN", "STAFF")
+								.requestMatchers("/api/v1/attendance/**").hasAnyRole("ADMIN", "STAFF")
 								.anyRequest().authenticated())
 				.authenticationProvider(authenticationProvider())
 				.exceptionHandling(ex -> {

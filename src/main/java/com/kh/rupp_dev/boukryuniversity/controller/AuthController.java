@@ -77,19 +77,28 @@ public class AuthController {
 	}
 
 	@Operation(summary = "Retrieve new access token.")
-	@GetMapping("/refresh-token")
-	public ResponseEntity<?> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
-		return refreshTokenService.findByToken(request.getToken())
+	@PostMapping("/refresh-token")
+	public ResponseEntity<?> refreshToken(
+			@RequestBody(required = false) RefreshTokenRequest request,
+			@CookieValue(name = "token", required = false) String refreshCookie) {
+		String tokenValue = request != null && request.getToken() != null && !request.getToken().isBlank()
+				? request.getToken()
+				: refreshCookie;
+		if (tokenValue == null || tokenValue.isBlank()) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+					.body(ErrorResponse.error(HttpStatus.UNAUTHORIZED, "A refresh token is required."));
+		}
+		return refreshTokenService.findByToken(tokenValue)
 				.map(refresh -> {
 					if (refreshTokenService.verify(refresh)) {
 						String token = jwtService.generateToken(refresh.getUser().getEmail());
 						return ResponseEntity.ok(SingleResponse.success("Refresh successful!", Map.of("token", token)));
 					}
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-							.body(ErrorResponse.error("Invalid refresh token."));
+							.body(ErrorResponse.error(HttpStatus.BAD_REQUEST, "Invalid refresh token."));
 				})
-				.orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-						ErrorResponse.error("User un authentication.")));
+				.orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(ErrorResponse.error(HttpStatus.UNAUTHORIZED, "Invalid refresh token.")));
 	}
 
 }

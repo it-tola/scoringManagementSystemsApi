@@ -77,7 +77,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorResponse<?>> handleGeneral(Exception ex) {
-		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ErrorResponse.error(ex.getLocalizedMessage()));
+		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+				.body(ErrorResponse.error(HttpStatus.INTERNAL_SERVER_ERROR, ex.getLocalizedMessage()));
 	}
 
 	@ExceptionHandler(ResourceNotFoundException.class)

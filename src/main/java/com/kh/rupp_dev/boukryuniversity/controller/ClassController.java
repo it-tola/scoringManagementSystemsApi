@@ -30,8 +30,13 @@ public class ClassController {
 	}
 
 	@GetMapping
-	public ResponseEntity<MultipleResponse<ClassResponse>> getAll(PaginationRequest request) {
-		Page<ClassResponse> responses = classService.getAll(request.toPageable());
+	public ResponseEntity<MultipleResponse<ClassResponse>> getAll(
+			PaginationRequest request,
+			@RequestParam(required = false) UUID departmentId
+	) {
+		Page<ClassResponse> responses = departmentId == null
+				? classService.getAll(request.toPageable())
+				: classService.getAllByDepartment(departmentId, request.toPageable());
 		return ResponseEntity
 				.ok(MultipleResponse.success("Successfully retrieved all classes with pagination.", responses));
 	}

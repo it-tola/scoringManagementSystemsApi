@@ -14,6 +14,8 @@ public interface ClassService {
 
 	Page<ClassResponse> getAll(Pageable pageable);
 
+	Page<ClassResponse> getAllByDepartment(UUID departmentId, Pageable pageable);
+
 	ClassResponse getById(UUID id);
 
 	ClassResponse update(UUID id, ClassRequest request);

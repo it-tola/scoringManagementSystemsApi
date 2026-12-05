@@ -9,6 +9,7 @@ import com.kh.rupp_dev.boukryuniversity.exception.ResourceNotFoundException;
 import com.kh.rupp_dev.boukryuniversity.mapper.DepartmentMapper;
 import com.kh.rupp_dev.boukryuniversity.repository.DepartmentRepository;
 import com.kh.rupp_dev.boukryuniversity.service.DepartmentService;
+import com.kh.rupp_dev.boukryuniversity.utils.CodeGenerator;
 import com.kh.rupp_dev.boukryuniversity.utils.Util;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private String UPLOAD_DIRECTORY ;
     private final DepartmentRepository departmentRepository;
     private final DepartmentMapper departmentMapper;
+    private final CodeGenerator codeGenerator;
 
     @Override
     public DepartmentResponse create(DepartmentRequest request) {
@@ -42,8 +44,11 @@ public class DepartmentServiceImpl implements DepartmentService {
             String imageName = Util.uploadImage(request.getThumbnail() , UPLOAD_DIRECTORY);
             department.setThumbnail(imageName);
         }
-        Long departmentCode = departmentRepository.getNextDepartmentSequence();
-        String code = String.format("%s%04d" , CodePrefix.DEPARTMENT_CODE_PREFIX , departmentCode);
+        String code = codeGenerator.nextCode(
+                "tbl_department",
+                "department_code",
+                CodePrefix.DEPARTMENT_CODE_PREFIX
+        );
         department.setCode(code);
         Department saved = departmentRepository.save(department);
         log.info("Department created with id {}", saved.getId());

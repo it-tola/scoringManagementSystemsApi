@@ -1,0 +1,110 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018_add_class_id_to_course_schedule_and_create_attendance
+      author: antigravity
+      changes:
+        - addColumn:
+            tableName: tbl_course_schedule
+            columns:
+              - column:
+                  name: class_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+        - addForeignKeyConstraint:
+            baseTableName: tbl_course_schedule
+            baseColumnNames: class_id
+            referencedTableName: tbl_class
+            referencedColumnNames: class_id
+            constraintName: fk_course_schedule_class
+        - createTable:
+            tableName: tbl_attendance
+            columns:
+              - column:
+                  name: attendance_id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: course_schedule_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+              - column:
+                  name: class_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: student_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: instructor_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+              - column:
+                  name: session_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+              - column:
+                  name: created_by
+                  type: varchar(255)
+              - column:
+                  name: updated_by
+                  type: varchar(255)
+        - addForeignKeyConstraint:
+            baseTableName: tbl_attendance
+            baseColumnNames: course_schedule_id
+            referencedTableName: tbl_course_schedule
+            referencedColumnNames: course_schedule_id
+            constraintName: fk_attendance_course_schedule
+        - addForeignKeyConstraint:
+            baseTableName: tbl_attendance
+            baseColumnNames: class_id
+            referencedTableName: tbl_class
+            referencedColumnNames: class_id
+            constraintName: fk_attendance_class
+        - addForeignKeyConstraint:
+            baseTableName: tbl_attendance
+            baseColumnNames: subject_id
+            referencedTableName: tbl_subject
+            referencedColumnNames: subject_id
+            constraintName: fk_attendance_subject
+        - addForeignKeyConstraint:
+            baseTableName: tbl_attendance
+            baseColumnNames: student_id
+            referencedTableName: tbl_student
+            referencedColumnNames: student_id
+            constraintName: fk_attendance_student
+        - addForeignKeyConstraint:
+            baseTableName: tbl_attendance
+            baseColumnNames: instructor_id
+            referencedTableName: tbl_user
+            referencedColumnNames: user_id
+            constraintName: fk_attendance_instructor
+        - addUniqueConstraint:
+            tableName: tbl_attendance
+            columnNames: student_id, class_id, subject_id, session_date
+            constraintName: uk_attendance_student_session

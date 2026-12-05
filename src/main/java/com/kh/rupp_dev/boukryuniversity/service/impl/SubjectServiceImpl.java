@@ -10,6 +10,7 @@ import com.kh.rupp_dev.boukryuniversity.mapper.SubjectMapper;
 import com.kh.rupp_dev.boukryuniversity.repository.DepartmentRepository;
 import com.kh.rupp_dev.boukryuniversity.repository.SubjectRepository;
 import com.kh.rupp_dev.boukryuniversity.service.SubjectService;
+import com.kh.rupp_dev.boukryuniversity.utils.CodeGenerator;
 import com.kh.rupp_dev.boukryuniversity.utils.Util;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,7 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository subjectRepository;
     private final DepartmentRepository departmentRepository;
     private final SubjectMapper subjectMapper;
+    private final CodeGenerator codeGenerator;
 
     @Override
     public SubjectResponse create(SubjectRequest request) {
@@ -44,8 +46,11 @@ public class SubjectServiceImpl implements SubjectService {
             subject.setThumbnail(imageName);
         }
         subject.setDepartment(findDepartmentById(request.getDepartmentId()));
-        Long subjectNumber = subjectRepository.getNextSequenceSubject();
-        String code = CodePrefix.SUBJECT_CODE_PREFIX + String.format("%04d" , subjectNumber);
+        String code = codeGenerator.nextCode(
+                "tbl_subject",
+                "subject_code",
+                CodePrefix.SUBJECT_CODE_PREFIX
+        );
         subject.setCode(code);
         Subject saved = subjectRepository.save(subject);
         log.info("Subject created with id {}", saved.getId());
@@ -56,6 +61,14 @@ public class SubjectServiceImpl implements SubjectService {
     @Transactional(readOnly = true)
     public List<SubjectResponse> getAll() {
         return subjectRepository.findAll().stream()
+                .map(subjectMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SubjectResponse> getAllByDepartment(UUID departmentId) {
+        return subjectRepository.findAllByDepartmentId(departmentId).stream()
                 .map(subjectMapper::toResponse)
                 .toList();
     }

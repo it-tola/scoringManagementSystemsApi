@@ -29,8 +29,8 @@ public class SubjectController {
 	}
 
 	@GetMapping
-	public ResponseEntity<SingleResponse<List<SubjectResponse>>> getAll() {
-		List<SubjectResponse> response = subjectService.getAll();
+	public ResponseEntity<SingleResponse<List<SubjectResponse>>> getAll(@RequestParam(required = false) UUID departmentId) {
+		List<SubjectResponse> response = departmentId == null ? subjectService.getAll() : subjectService.getAllByDepartment(departmentId);
 		return ResponseEntity.ok(SingleResponse.success("Successfully retrieved all subjects.", response));
 	}
 

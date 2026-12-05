@@ -24,6 +24,7 @@ import com.kh.rupp_dev.boukryuniversity.repository.UploadBatchesRepository;
 import com.kh.rupp_dev.boukryuniversity.security.AuthService;
 import com.kh.rupp_dev.boukryuniversity.service.ExcelService;
 import com.kh.rupp_dev.boukryuniversity.utils.Util;
+import com.kh.rupp_dev.boukryuniversity.utils.CodeGenerator;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -49,6 +50,7 @@ public class StudentServiceImpl implements StudentService {
 	private final ExcelService excelService;
 	private final AuthService authService;
 	private final UploadBatchesRepository uploadBatchesRepository;
+	private final CodeGenerator codeGenerator;
 
 	@Override
 	public StudentResponse create(StudentRequest request) {
@@ -220,8 +222,11 @@ public class StudentServiceImpl implements StudentService {
 	}
 
 	private String getStudentCode() {
-		Long codeNumber = studentRepository.getNextSequence();
-		return CodePrefix.STUDENT_CODE_PREFIX + String.format("%04d", codeNumber);
+		return codeGenerator.nextCode(
+				"tbl_student",
+				"student_code",
+				CodePrefix.STUDENT_CODE_PREFIX
+		);
 	}
 
 

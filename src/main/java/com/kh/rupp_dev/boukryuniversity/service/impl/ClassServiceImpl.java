@@ -48,6 +48,12 @@ public class ClassServiceImpl implements ClassService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public Page<ClassResponse> getAllByDepartment(UUID departmentId, Pageable pageable) {
+		return classRepository.findAllByDepartmentId(departmentId, pageable).map(classMapper::toResponse);
+	}
+
+	@Override
 	@Transactional
 	public ClassResponse update(UUID id, ClassRequest request) {
 		Class clazz = findByOrThrow(id);

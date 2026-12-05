@@ -1,6 +1,5 @@
 package com.kh.rupp_dev.boukryuniversity.audit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kh.rupp_dev.boukryuniversity.entity.AuditLog;
 import com.kh.rupp_dev.boukryuniversity.repository.AuditLogRepository;
 import jakarta.persistence.*;
@@ -20,11 +19,7 @@ public class AuditListener {
 
     private static AuditLogRepository repository;
 
-    private static final ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
-            .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-
-    private static final Map<Object, String> CACHE = new WeakHashMap<>();
+        private static final Map<Object, Map<String, Object>> CACHE = new WeakHashMap<>();
 
     @Autowired
     public void setRepository(AuditLogRepository repo) {
@@ -47,19 +42,19 @@ public class AuditListener {
 
     @PreUpdate
     public void preUpdate(Object entity) {
-        String oldData = CACHE.get(entity);
+        Map<String, Object> oldData = CACHE.get(entity);
         saveAudit(entity, "UPDATE", oldData, toJson(entity));
         CACHE.remove(entity);
     }
 
     @PreRemove
     public void preRemove(Object entity) {
-        String oldData = CACHE.get(entity);
+        Map<String, Object> oldData = CACHE.get(entity);
         saveAudit(entity, "DELETE", oldData, null);
         CACHE.remove(entity);
     }
 
-    private void saveAudit(Object entity, String action, String oldJson, String newJson) {
+    private void saveAudit(Object entity, String action, Map<String, Object> oldData, Map<String, Object> newData) {
 
         try {
             // prevent audit loop
@@ -73,8 +68,8 @@ public class AuditListener {
 
             log.setRecordId(extractId(entity));
 
-            log.setOldData(oldJson);
-            log.setNewData(newJson);
+            log.setOldData(oldData);
+            log.setNewData(newData);
 
             repository.save(log);
 
@@ -83,7 +78,7 @@ public class AuditListener {
         }
     }
 
-    private String toJson(Object obj) {
+    private Map<String, Object> toJson(Object obj) {
         try {
             if (obj == null) return null;
 
@@ -131,7 +126,7 @@ public class AuditListener {
                 currentClass = currentClass.getSuperclass();
             }
 
-            return mapper.writeValueAsString(safeMap);
+            return safeMap;
 
         } catch (Exception e) {
             e.printStackTrace();

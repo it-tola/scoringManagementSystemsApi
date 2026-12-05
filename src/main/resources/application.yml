@@ -16,7 +16,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -52,10 +52,16 @@ spring:
             enable: true
             required: true
         debug: false
-  
+
   h2:
     console:
       enabled: true
+
+attendance:
+  processing-cron: 0 10 0 * * *
+  auto-mark-unheld-sessions: false
+  auto-mark-unheld-lookback-days: 7
+  auto-mark-teacher-no-class-status: EXCUSED
 
 jwt:
   secret: ${JWT_SECRET:your-super-secret-key-must-be-at-least-256-bits-long-for-hs256}
@@ -74,4 +80,3 @@ springdoc:
 uploads:
   department: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/department
   subject: /home/chamreunvira/Desktop/BouKryUniversitySystem/uploads/subject
-
